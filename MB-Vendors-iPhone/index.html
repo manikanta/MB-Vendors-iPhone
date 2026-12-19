@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MB Vendors">
 <meta name="theme-color" content="#1B4D42">
+<title>Manikanta Borewells – Vendors</title>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Manikanta Borewells – Vendors</title>
+
 <style>
 :root{--g:#1B4D42;--gl:#DDEBE6;--y:#FFF2CC;--bg:#F4F6F5;--card:#FFFFFF;--tx:#1A1A1A;--mu:#5A6B66;--bd:#C9D6D1;--bad:#B3261E;--ok:#2E7D32}
 @media (prefers-color-scheme: dark){:root{--bg:#101614;--card:#18211E;--tx:#ECF2EF;--mu:#9DB0A9;--bd:#2E3D38;--gl:#22332D;--y:#3A3420;--bad:#EF7A6D;--ok:#6FCF8A}}
@@ -126,6 +127,7 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
 .fon{font-size:12px;font-weight:700;color:#B26A00;background:var(--y);border-radius:12px;padding:3px 10px}
 .settle{background:var(--y);border:1px solid #E0C26A;border-radius:12px;padding:10px;margin-block-start:8px}
 .editing{background:var(--y);border-radius:8px;padding:8px;font-size:13px;margin-block-end:8px}
+.vrow.off{opacity:.6}.offtag{font-size:11px;padding:1px 6px;border-radius:8px;background:#888;color:#fff;vertical-align:middle}.blc{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin-block:6px}.blc .due{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -151,7 +153,7 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
       <div class="qwrap"><input id="vQ" data-tp="All vendors" placeholder="All vendors" autocomplete="off"><button class="qx" id="vQx" type="button">×</button></div></div>
     <div class="row">
       <div class="f"><label data-t="Supplies">Supplies</label><select id="vCatF"></select></div>
-      <div class="f"><label data-t="Show">Show</label><select id="vShow"><option value="all" data-t="All vendors">All vendors</option><option value="due" data-t="With balance due">With balance due</option><option value="paid" data-t="Fully paid">Fully paid</option></select></div>
+      <div class="f"><label data-t="Show">Show</label><select id="vShow"><option value="all" data-t="All vendors">All vendors</option><option value="due" data-t="With balance due">With balance due</option><option value="paid" data-t="Fully paid">Fully paid</option><option value="active" data-t="Active only">Active only</option><option value="off" data-t="Inactive (stopped)">Inactive (stopped)</option></select></div>
     </div>
     <div class="f"><label data-t="Sort by">Sort by</label><select id="vSort"><option value="bal" data-t="Highest balance">Highest balance</option><option value="name" data-t="Name">Name</option><option value="recent" data-t="Most recent">Most recent</option></select></div>
 <div class="fbar"><span class="fon hidden" id="vFOn" data-t="Filters on">Filters on</span><button class="btn alt sm hidden" id="vFReset" type="button" data-t="↺ Reset filters">↺ Reset filters</button></div>
@@ -178,6 +180,12 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
 <!-- ============ BILL ENTRY ============ -->
 <div id="view-bentry" class="hidden">
   <button class="btn alt wide" id="bNew" type="button" style="margin-block-end:12px" data-t="+ New bill">+ New bill</button>
+  <section class="card">
+    <h2 data-t="⛽ From the Bore Log (diesel & casing)">⛽ From the Bore Log (diesel &amp; casing)</h2>
+    <div class="hint" data-t="Diesel the company paid for and casing pipes loaded from a vendor, saved in the Bore Log app. Tap one to fill a bill – it is then marked as billed.">Diesel the company paid for and casing pipes loaded from a vendor, saved in the Bore Log app. Tap one to fill a bill – it is then marked as billed.</div>
+    <button class="btn alt wide" id="blLoad" type="button" data-t="⤓ Load from Bore Log">⤓ Load from Bore Log</button>
+    <div class="hint" id="blMsg"></div><div id="blList"></div>
+  </section>
   <div class="editing hidden" id="bEditing"></div>
   <section class="card">
     <h2 data-t="Bill from vendor">Bill from vendor</h2>
@@ -285,7 +293,7 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
   </section>
   <section class="card">
     <h2 data-t="Item list (drop-down)">Item list (drop-down)</h2>
-    <div class="hint" data-t="These items show in the Item drop-down when you add a bill. They come from the Google Sheet (Vendor Settings tab) and load on every phone when the app opens. To change them, edit the Value column in the Google Sheet. An item not in the list can still be typed in a bill with Other.">These items show in the Item drop-down when you add a bill. They come from the Google Sheet (Vendor Settings tab) and load on every phone when the app opens. To change them, edit the Value column in the Google Sheet. An item not in the list can still be typed in a bill with Other.</div>
+    <div class="hint" data-t="These items show in the Item drop-down when you add a bill. They come from the Google Sheet (Settings tab) and load on every phone when the app opens. To change them, edit the Value column in the Google Sheet. An item not in the list can still be typed in a bill with Other.">These items show in the Item drop-down when you add a bill. They come from the Google Sheet (Settings tab) and load on every phone when the app opens. To change them, edit the Value column in the Google Sheet. An item not in the list can still be typed in a bill with Other.</div>
     <div id="itmBox"></div>
     <div class="hint" id="itmSync" style="font-weight:700"></div>
     <div class="btns"><button class="btn alt wide" id="itmLoad" type="button" data-t="⤓ Load latest from Google Sheet">⤓ Load latest from Google Sheet</button></div>
@@ -315,7 +323,7 @@ var CATS=['Pipes','Diesel','Hammers','Bits','Spares','Other'];
 var CATCOL={Pipes:'#1565C0',Diesel:'#6D4C41',Hammers:'#455A64',Bits:'#6A1B9A',Spares:'#EF6C00',Other:'#888888'};
 var MODES=['Cash','UPI','Bank transfer','Cheque'];
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-var TE={"Manikanta Borewells – Vendors":"మణికంఠ బోర్‌వెల్స్ – సరఫరాదారులు","Vendors":"సరఫరాదారులు","Vendor":"సరఫరాదారు","Bills":"బిల్లులు","Payments":"చెల్లింపులు","+ Add vendor":"+ సరఫరాదారు జోడించు","Entry":"నమోదు","History":"చరిత్ర","Vendor summary":"సరఫరాదారుల సారాంశం","Search name, phone or village":"పేరు, ఫోన్ లేదా గ్రామం వెతకండి","All vendors":"అందరు సరఫరాదారులు","Supplies":"సరఫరా","All supplies":"అన్ని సరఫరాలు","Pipes":"పైపులు","Diesel":"డీజిల్","Hammers":"హామర్లు","Bits":"బిట్స్","Spares":"స్పేర్లు","Other":"ఇతర","Show":"చూపించు","With balance due":"బాకీ ఉన్నవారు","Fully paid":"పూర్తిగా చెల్లించారు","Sort by":"క్రమం","Highest balance":"ఎక్కువ బాకీ","Name":"పేరు","Most recent":"ఇటీవలివి","Total balance due":"మొత్తం బాకీ","vendor(s)":"సరఫరాదారు(లు)","billed":"బిల్లు","paid":"చెల్లించారు","balance due":"బాకీ","advance":"అడ్వాన్స్","settled":"సరిపోయింది","bill(s)":"బిల్లు(లు)","payment(s)":"చెల్లింపు(లు)","+ Add bill":"+ బిల్లు జోడించు","+ Add payment":"+ చెల్లింపు జోడించు","View all bills":"అన్ని బిల్లులు చూడండి","View all payments":"అన్ని చెల్లింపులు చూడండి","newest first":"కొత్తవి ముందు","Account (oldest first)":"ఖాతా (పాతవి ముందు)","Balance":"బాకీ","Edit vendor":"సరఫరాదారు ఎడిట్","Share balance (WhatsApp)":"బాకీ షేర్ (WhatsApp)","Email statement":"స్టేట్‌మెంట్ ఇమెయిల్","Delete vendor":"సరఫరాదారు తొలగించు","✕ Close":"✕ మూసివేయి","Add vendor":"సరఫరాదారు జోడించు","Edit vendor ":"సరఫరాదారు ఎడిట్ ","Vendor name":"సరఫరాదారు పేరు","Phone number":"ఫోన్ నంబర్","Place / village":"గ్రామం","Note":"గమనిక","Save vendor":"సరఫరాదారు సేవ్","Cancel":"రద్దు","+ New bill":"+ కొత్త బిల్లు","Bill from vendor":"సరఫరాదారు బిల్లు","Date":"తేదీ","Bill ID (auto)":"బిల్లు ID (ఆటో)","+ New vendor":"+ కొత్త సరఫరాదారు","Vendor bill / invoice no.":"సరఫరాదారు బిల్లు నం.","Items":"వస్తువులు","Item":"వస్తువు","Qty":"పరిమాణం","Rate ₹":"రేటు ₹","+ Add item":"+ వస్తువు జోడించు","Bill total":"బిల్లు మొత్తం","Vendor balance":"సరఫరాదారు బాకీ","Billed before":"ఇంతకు ముందు బిల్లు","This bill":"ఈ బిల్లు","Paid so far":"ఇప్పటి వరకు చెల్లించినది","Balance after this bill":"ఈ బిల్లు తర్వాత బాకీ","Save bill":"బిల్లు సేవ్","Update bill":"బిల్లు అప్‌డేట్","+ New payment":"+ కొత్త చెల్లింపు","Payment to vendor":"సరఫరాదారుకు చెల్లింపు","Payment ID (auto)":"చెల్లింపు ID (ఆటో)","For bill (optional)":"ఏ బిల్లుకు (ఐచ్ఛికం)","— Not for a specific bill —":"— ఏ బిల్లుకు కాదు —","Paid":"చెల్లింపు","Paid as":"చెల్లింపు విధానం","Cash":"నగదు","UPI":"UPI","Bank transfer":"బ్యాంక్ బదిలీ","Cheque":"చెక్","Amount ₹":"మొత్తం ₹","Reference no.":"రిఫరెన్స్ నం.","Total billed":"మొత్తం బిల్లు","Total paid":"మొత్తం చెల్లించినది","Paid before":"ఇంతకు ముందు చెల్లించినది","This payment":"ఈ చెల్లింపు","Balance after this payment":"ఈ చెల్లింపు తర్వాత బాకీ","Advance after this payment":"ఈ చెల్లింపు తర్వాత అడ్వాన్స్","Save payment":"చెల్లింపు సేవ్","Update payment":"చెల్లింపు అప్‌డేట్","Bills (this phone)":"బిల్లులు (ఈ ఫోన్)","Payments made (this phone)":"చేసిన చెల్లింపులు (ఈ ఫోన్)","Show day":"రోజు ఎంచుకోండి","All days":"అన్ని రోజులు","Search name, phone or ID":"పేరు, ఫోన్ లేదా ID వెతకండి","Update":"అప్‌డేట్","Delete":"తొలగించు","No bills yet.":"ఇంకా బిల్లులు లేవు.","No payments yet.":"ఇంకా చెల్లింపులు లేవు.","Nothing matches your search.":"మీ శోధనకు సరిపోయేవి లేవు.","No vendors yet. Tap + Add vendor to add your pipe, diesel, hammer and bit suppliers.":"ఇంకా సరఫరాదారులు లేరు. పైపు, డీజిల్, హామర్, బిట్ సరఫరాదారులను జోడించడానికి + సరఫరాదారు జోడించు నొక్కండి.","Automatic email":"ఆటో ఈమెయిల్","Send waiting emails now":"పెండింగ్ ఈమెయిల్స్ ఇప్పుడే పంపు","Send all vendors, bills and payments to the Google Sheet":"అన్ని సరఫరాదారులు, బిల్లులు, చెల్లింపులను Google షీట్‌కు పంపండి","⤓ Restore from Google Sheet":"⤓ Google షీట్ నుండి తిరిగి పొందండి","Email settings":"ఈమెయిల్ సెట్టింగ్స్","Email each entry automatically (Yes/No)":"ప్రతి నమోదును ఆటోగా ఈమెయిల్ చేయి (Yes/No)","Email link (same Google script link as the Bill app)":"ఈమెయిల్ లింక్ (బిల్ యాప్ లోని Google script లింక్)","Email key (same as the Bill app)":"ఈమెయిల్ కీ (బిల్ యాప్ లోని కీ)","Save settings":"సెట్టింగ్‌లు సేవ్ చేయి","Phone storage & backup":"ఫోన్ నిల్వ & బ్యాకప్","Export backup":"బ్యాకప్ ఎగుమతి","Import backup":"బ్యాకప్ దిగుమతి","Export for Excel (CSV)":"Excel కోసం ఎగుమతి (CSV)","Everything is saved on this phone. The Google Sheet and the emails keep a full copy.":"అన్నీ ఈ ఫోన్‌లో సేవ్ అవుతాయి. Google షీట్ మరియు ఈమెయిల్స్‌లో పూర్తి కాపీ ఉంటుంది.","Every vendor, bill and payment you save, change or delete is emailed to the company Gmail with a CSV, and kept in the Google Sheet (Vendors, Vendor Bills, Vendor Payments tabs). No internet? It waits and sends when you are back online.":"సేవ్, మార్పు లేదా తొలగించిన ప్రతి సరఫరాదారు, బిల్లు, చెల్లింపు CSV తో కంపెనీ Gmail కు ఈమెయిల్ అవుతుంది మరియు Google షీట్‌లో ఉంటుంది. ఇంటర్నెట్ లేకపోతే, ఆన్‌లైన్ వచ్చినప్పుడు పంపబడుతుంది.","— Pick vendor —":"— సరఫరాదారును ఎంచుకోండి —","No vendor found – add a new one":"సరఫరాదారు దొరకలేదు – కొత్తగా జోడించండి","Editing ":"మార్పు చేస్తున్నారు: ","Saved":"సేవ్ అయింది","emailing…":"ఇమెయిల్ పంపుతోంది…","Deleted":"తొలగించబడింది","Enter the vendor name":"సరఫరాదారు పేరు నమోదు చేయండి","Phone number needs at least 10 digits":"ఫోన్ నంబర్‌కు కనీసం 10 అంకెలు ఉండాలి","This phone number is already saved for":"ఈ ఫోన్ నంబర్ ఇప్పటికే సేవ్ అయింది:","Pick the vendor":"సరఫరాదారును ఎంచుకోండి","Add at least one item with quantity":"కనీసం ఒక వస్తువు పరిమాణంతో జోడించండి","Enter the amount":"మొత్తం నమోదు చేయండి","emailed":"ఇమెయిల్ అయింది","email waiting":"ఇమెయిల్ పెండింగ్","item(s)":"వస్తువు(లు)","Balance due":"బాకీ","Advance":"అడ్వాన్స్","Vendors app":"సరఫరాదారుల యాప్","Settle-up":"సెటిల్‌మెంట్","Settle-up adjustment":"సెటిల్‌మెంట్ సర్దుబాటు","Settle up with vendor":"సరఫరాదారుతో సెటిల్ చేయండి","Settle up (make balance ₹0)":"సెటిల్ చేయండి (బాకీ ₹0 చేయండి)","Adjustment ₹":"సర్దుబాటు ₹","Save settle-up":"సెటిల్‌మెంట్ సేవ్","Enter a note":"గమనిక నమోదు చేయండి","Write off":"మాఫీ చేయాలా","for":"–","The balance will become ₹0.":"బాకీ ₹0 అవుతుంది.","agreed with vendor, not paid":"సరఫరాదారుతో ఒప్పందం, చెల్లించలేదు","Use this when the vendor agrees to take less than the bill. The pending amount is written off as a settle-up adjustment so the balance becomes ₹0. It is not counted as money paid.":"సరఫరాదారు బిల్లు కంటే తక్కువ తీసుకోవడానికి ఒప్పుకున్నప్పుడు దీనిని వాడండి. మిగిలిన బాకీ సెటిల్‌మెంట్ సర్దుబాటుగా మాఫీ అవుతుంది, బాకీ ₹0 అవుతుంది. ఇది చెల్లించిన డబ్బుగా లెక్కించబడదు.","↺ Reset filters":"↺ ఫిల్టర్లు రీసెట్","Filters on":"ఫిల్టర్లు ఆన్","— Pick item —":"— వస్తువు ఎంచుకోండి —","✎ Other – type new item":"✎ ఇతర – కొత్త వస్తువు టైప్ చేయండి","Type item name":"వస్తువు పేరు టైప్ చేయండి","Item list (drop-down)":"వస్తువుల జాబితా (డ్రాప్‌డౌన్)","Save item list":"జాబితా సేవ్","Reset list":"జాబితా రీసెట్","Replace the item list with the values in the settings file?":"వస్తువుల జాబితాను సెట్టింగ్స్ ఫైల్ విలువలతో మార్చాలా?","Loaded from settings file":"సెట్టింగ్స్ ఫైల్ నుండి లోడ్ అయింది","Settings file not found – starting list put back":"సెట్టింగ్స్ ఫైల్ దొరకలేదు – మొదటి జాబితా పెట్టాం","Reload from settings file":"సెట్టింగ్స్ ఫైల్ నుండి లోడ్","⤓ Load latest from Google Sheet":"⤓ Google షీట్ నుండి తాజా సెట్టింగ్స్","Latest settings loaded from Google Sheet ✓":"Google షీట్ నుండి తాజా సెట్టింగ్స్ లోడ్ అయ్యాయి ✓","Saved to Google Sheet for all phones ✓":"అన్ని ఫోన్ల కోసం Google షీట్‌లో సేవ్ అయింది ✓","Saved on this phone – will send to Google Sheet when online":"ఈ ఫోన్‌లో సేవ్ అయింది – ఆన్‌లైన్ వచ్చినప్పుడు Google షీట్‌కు పంపబడుతుంది","Latest from Google Sheet":"Google షీట్ నుండి తాజా","Not loaded from Google Sheet yet – using the settings file":"ఇంకా Google షీట్ నుండి లోడ్ కాలేదు – సెట్టింగ్స్ ఫైల్ వాడుతున్నాం","No item lists in the Google Sheet yet – update the Google script":"Google షీట్‌లో ఇంకా జాబితా లేదు – Google script అప్‌డేట్ చేయండి","⏳ Item list changes waiting to go to Google Sheet":"⏳ వస్తువుల జాబితా మార్పులు Google షీట్‌కు వెళ్లాల్సి ఉంది","Save item list (all phones)":"జాబితా సేవ్ (అన్ని ఫోన్లు)","Pending amount":"బాకీ మొత్తం","Share statement PDF":"స్టేట్‌మెంట్ PDF షేర్","Email statement PDF":"స్టేట్‌మెంట్ PDF ఇమెయిల్","Making PDF…":"PDF తయారవుతోంది…","Tap a bill or payment to see full details.":"పూర్తి వివరాల కోసం బిల్లు లేదా చెల్లింపును నొక్కండి.","Payments for this bill":"ఈ బిల్లుకు చెల్లింపులు","VENDOR STATEMENT":"సరఫరాదారు స్టేట్‌మెంట్","Statement date":"స్టేట్‌మెంట్ తేదీ","Details":"వివరాలు","Bill ₹":"బిల్లు ₹","Paid ₹":"చెల్లింపు ₹","Balance ₹":"బాకీ ₹","Total":"మొత్తం","Page":"పేజీ","Generated":"తయారు చేసిన తేదీ"};
+var TE={"Manikanta Borewells – Vendors":"మణికంఠ బోర్‌వెల్స్ – సరఫరాదారులు","Vendors":"సరఫరాదారులు","Vendor":"సరఫరాదారు","Bills":"బిల్లులు","Payments":"చెల్లింపులు","+ Add vendor":"+ సరఫరాదారు జోడించు","Entry":"నమోదు","History":"చరిత్ర","Vendor summary":"సరఫరాదారుల సారాంశం","Search name, phone or village":"పేరు, ఫోన్ లేదా గ్రామం వెతకండి","All vendors":"అందరు సరఫరాదారులు","Supplies":"సరఫరా","All supplies":"అన్ని సరఫరాలు","Pipes":"పైపులు","Diesel":"డీజిల్","Hammers":"హామర్లు","Bits":"బిట్స్","Spares":"స్పేర్లు","Other":"ఇతర","Show":"చూపించు","With balance due":"బాకీ ఉన్నవారు","Fully paid":"పూర్తిగా చెల్లించారు","Sort by":"క్రమం","Highest balance":"ఎక్కువ బాకీ","Name":"పేరు","Most recent":"ఇటీవలివి","Total balance due":"మొత్తం బాకీ","vendor(s)":"సరఫరాదారు(లు)","billed":"బిల్లు","paid":"చెల్లించారు","balance due":"బాకీ","advance":"అడ్వాన్స్","settled":"సరిపోయింది","bill(s)":"బిల్లు(లు)","payment(s)":"చెల్లింపు(లు)","+ Add bill":"+ బిల్లు జోడించు","+ Add payment":"+ చెల్లింపు జోడించు","View all bills":"అన్ని బిల్లులు చూడండి","View all payments":"అన్ని చెల్లింపులు చూడండి","newest first":"కొత్తవి ముందు","Account (oldest first)":"ఖాతా (పాతవి ముందు)","Balance":"బాకీ","Edit vendor":"సరఫరాదారు ఎడిట్","Share balance (WhatsApp)":"బాకీ షేర్ (WhatsApp)","Email statement":"స్టేట్‌మెంట్ ఇమెయిల్","Delete vendor":"సరఫరాదారు తొలగించు","✕ Close":"✕ మూసివేయి","Add vendor":"సరఫరాదారు జోడించు","Edit vendor ":"సరఫరాదారు ఎడిట్ ","Vendor name":"సరఫరాదారు పేరు","Phone number":"ఫోన్ నంబర్","Place / village":"గ్రామం","Note":"గమనిక","Save vendor":"సరఫరాదారు సేవ్","Cancel":"రద్దు","+ New bill":"+ కొత్త బిల్లు","Bill from vendor":"సరఫరాదారు బిల్లు","Date":"తేదీ","Bill ID (auto)":"బిల్లు ID (ఆటో)","+ New vendor":"+ కొత్త సరఫరాదారు","Vendor bill / invoice no.":"సరఫరాదారు బిల్లు నం.","Items":"వస్తువులు","Item":"వస్తువు","Qty":"పరిమాణం","Rate ₹":"రేటు ₹","+ Add item":"+ వస్తువు జోడించు","Bill total":"బిల్లు మొత్తం","Vendor balance":"సరఫరాదారు బాకీ","Billed before":"ఇంతకు ముందు బిల్లు","This bill":"ఈ బిల్లు","Paid so far":"ఇప్పటి వరకు చెల్లించినది","Balance after this bill":"ఈ బిల్లు తర్వాత బాకీ","Save bill":"బిల్లు సేవ్","Update bill":"బిల్లు అప్‌డేట్","+ New payment":"+ కొత్త చెల్లింపు","Payment to vendor":"సరఫరాదారుకు చెల్లింపు","Payment ID (auto)":"చెల్లింపు ID (ఆటో)","For bill (optional)":"ఏ బిల్లుకు (ఐచ్ఛికం)","— Not for a specific bill —":"— ఏ బిల్లుకు కాదు —","Paid":"చెల్లింపు","Paid as":"చెల్లింపు విధానం","Cash":"నగదు","UPI":"UPI","Bank transfer":"బ్యాంక్ బదిలీ","Cheque":"చెక్","Amount ₹":"మొత్తం ₹","Reference no.":"రిఫరెన్స్ నం.","Total billed":"మొత్తం బిల్లు","Total paid":"మొత్తం చెల్లించినది","Paid before":"ఇంతకు ముందు చెల్లించినది","This payment":"ఈ చెల్లింపు","Balance after this payment":"ఈ చెల్లింపు తర్వాత బాకీ","Advance after this payment":"ఈ చెల్లింపు తర్వాత అడ్వాన్స్","Save payment":"చెల్లింపు సేవ్","Update payment":"చెల్లింపు అప్‌డేట్","Bills (this phone)":"బిల్లులు (ఈ ఫోన్)","Payments made (this phone)":"చేసిన చెల్లింపులు (ఈ ఫోన్)","Show day":"రోజు ఎంచుకోండి","All days":"అన్ని రోజులు","Search name, phone or ID":"పేరు, ఫోన్ లేదా ID వెతకండి","Update":"అప్‌డేట్","Delete":"తొలగించు","No bills yet.":"ఇంకా బిల్లులు లేవు.","No payments yet.":"ఇంకా చెల్లింపులు లేవు.","Nothing matches your search.":"మీ శోధనకు సరిపోయేవి లేవు.","No vendors yet. Tap + Add vendor to add your pipe, diesel, hammer and bit suppliers.":"ఇంకా సరఫరాదారులు లేరు. పైపు, డీజిల్, హామర్, బిట్ సరఫరాదారులను జోడించడానికి + సరఫరాదారు జోడించు నొక్కండి.","Automatic email":"ఆటో ఈమెయిల్","Send waiting emails now":"పెండింగ్ ఈమెయిల్స్ ఇప్పుడే పంపు","Send all vendors, bills and payments to the Google Sheet":"అన్ని సరఫరాదారులు, బిల్లులు, చెల్లింపులను Google షీట్‌కు పంపండి","⤓ Restore from Google Sheet":"⤓ Google షీట్ నుండి తిరిగి పొందండి","Email settings":"ఈమెయిల్ సెట్టింగ్స్","Email each entry automatically (Yes/No)":"ప్రతి నమోదును ఆటోగా ఈమెయిల్ చేయి (Yes/No)","Email link (same Google script link as the Bill app)":"ఈమెయిల్ లింక్ (బిల్ యాప్ లోని Google script లింక్)","Email key (same as the Bill app)":"ఈమెయిల్ కీ (బిల్ యాప్ లోని కీ)","Save settings":"సెట్టింగ్‌లు సేవ్ చేయి","Phone storage & backup":"ఫోన్ నిల్వ & బ్యాకప్","Export backup":"బ్యాకప్ ఎగుమతి","Import backup":"బ్యాకప్ దిగుమతి","Export for Excel (CSV)":"Excel కోసం ఎగుమతి (CSV)","Everything is saved on this phone. The Google Sheet and the emails keep a full copy.":"అన్నీ ఈ ఫోన్‌లో సేవ్ అవుతాయి. Google షీట్ మరియు ఈమెయిల్స్‌లో పూర్తి కాపీ ఉంటుంది.","Every vendor, bill and payment you save, change or delete is emailed to the company Gmail with a CSV, and kept in the Google Sheet (Vendors, Vendor Bills, Vendor Payments tabs). No internet? It waits and sends when you are back online.":"సేవ్, మార్పు లేదా తొలగించిన ప్రతి సరఫరాదారు, బిల్లు, చెల్లింపు CSV తో కంపెనీ Gmail కు ఈమెయిల్ అవుతుంది మరియు Google షీట్‌లో ఉంటుంది. ఇంటర్నెట్ లేకపోతే, ఆన్‌లైన్ వచ్చినప్పుడు పంపబడుతుంది.","— Pick vendor —":"— సరఫరాదారును ఎంచుకోండి —","No vendor found – add a new one":"సరఫరాదారు దొరకలేదు – కొత్తగా జోడించండి","Editing ":"మార్పు చేస్తున్నారు: ","Saved":"సేవ్ అయింది","emailing…":"ఇమెయిల్ పంపుతోంది…","Deleted":"తొలగించబడింది","Enter the vendor name":"సరఫరాదారు పేరు నమోదు చేయండి","Phone number needs at least 10 digits":"ఫోన్ నంబర్‌కు కనీసం 10 అంకెలు ఉండాలి","This phone number is already saved for":"ఈ ఫోన్ నంబర్ ఇప్పటికే సేవ్ అయింది:","Pick the vendor":"సరఫరాదారును ఎంచుకోండి","Add at least one item with quantity":"కనీసం ఒక వస్తువు పరిమాణంతో జోడించండి","Enter the amount":"మొత్తం నమోదు చేయండి","emailed":"ఇమెయిల్ అయింది","email waiting":"ఇమెయిల్ పెండింగ్","item(s)":"వస్తువు(లు)","Balance due":"బాకీ","Advance":"అడ్వాన్స్","Vendors app":"సరఫరాదారుల యాప్","Settle-up":"సెటిల్‌మెంట్","Settle-up adjustment":"సెటిల్‌మెంట్ సర్దుబాటు","Settle up with vendor":"సరఫరాదారుతో సెటిల్ చేయండి","Settle up (make balance ₹0)":"సెటిల్ చేయండి (బాకీ ₹0 చేయండి)","Adjustment ₹":"సర్దుబాటు ₹","Save settle-up":"సెటిల్‌మెంట్ సేవ్","Enter a note":"గమనిక నమోదు చేయండి","Write off":"మాఫీ చేయాలా","for":"–","The balance will become ₹0.":"బాకీ ₹0 అవుతుంది.","agreed with vendor, not paid":"సరఫరాదారుతో ఒప్పందం, చెల్లించలేదు","Use this when the vendor agrees to take less than the bill. The pending amount is written off as a settle-up adjustment so the balance becomes ₹0. It is not counted as money paid.":"సరఫరాదారు బిల్లు కంటే తక్కువ తీసుకోవడానికి ఒప్పుకున్నప్పుడు దీనిని వాడండి. మిగిలిన బాకీ సెటిల్‌మెంట్ సర్దుబాటుగా మాఫీ అవుతుంది, బాకీ ₹0 అవుతుంది. ఇది చెల్లించిన డబ్బుగా లెక్కించబడదు.","↺ Reset filters":"↺ ఫిల్టర్లు రీసెట్","Filters on":"ఫిల్టర్లు ఆన్","— Pick item —":"— వస్తువు ఎంచుకోండి —","✎ Other – type new item":"✎ ఇతర – కొత్త వస్తువు టైప్ చేయండి","Type item name":"వస్తువు పేరు టైప్ చేయండి","Item list (drop-down)":"వస్తువుల జాబితా (డ్రాప్‌డౌన్)","Save item list":"జాబితా సేవ్","Reset list":"జాబితా రీసెట్","Replace the item list with the values in the settings file?":"వస్తువుల జాబితాను సెట్టింగ్స్ ఫైల్ విలువలతో మార్చాలా?","Loaded from settings file":"సెట్టింగ్స్ ఫైల్ నుండి లోడ్ అయింది","Settings file not found – starting list put back":"సెట్టింగ్స్ ఫైల్ దొరకలేదు – మొదటి జాబితా పెట్టాం","Reload from settings file":"సెట్టింగ్స్ ఫైల్ నుండి లోడ్","⤓ Load latest from Google Sheet":"⤓ Google షీట్ నుండి తాజా సెట్టింగ్స్","Latest settings loaded from Google Sheet ✓":"Google షీట్ నుండి తాజా సెట్టింగ్స్ లోడ్ అయ్యాయి ✓","Saved to Google Sheet for all phones ✓":"అన్ని ఫోన్ల కోసం Google షీట్‌లో సేవ్ అయింది ✓","Saved on this phone – will send to Google Sheet when online":"ఈ ఫోన్‌లో సేవ్ అయింది – ఆన్‌లైన్ వచ్చినప్పుడు Google షీట్‌కు పంపబడుతుంది","Latest from Google Sheet":"Google షీట్ నుండి తాజా","Not loaded from Google Sheet yet – using the settings file":"ఇంకా Google షీట్ నుండి లోడ్ కాలేదు – సెట్టింగ్స్ ఫైల్ వాడుతున్నాం","No item lists in the Google Sheet yet – update the Google script":"Google షీట్‌లో ఇంకా జాబితా లేదు – Google script అప్‌డేట్ చేయండి","⏳ Item list changes waiting to go to Google Sheet":"⏳ వస్తువుల జాబితా మార్పులు Google షీట్‌కు వెళ్లాల్సి ఉంది","Save item list (all phones)":"జాబితా సేవ్ (అన్ని ఫోన్లు)","Pending amount":"బాకీ మొత్తం","Share statement PDF":"స్టేట్‌మెంట్ PDF షేర్","Email statement PDF":"స్టేట్‌మెంట్ PDF ఇమెయిల్","Making PDF…":"PDF తయారవుతోంది…","Tap a bill or payment to see full details.":"పూర్తి వివరాల కోసం బిల్లు లేదా చెల్లింపును నొక్కండి.","Payments for this bill":"ఈ బిల్లుకు చెల్లింపులు","VENDOR STATEMENT":"సరఫరాదారు స్టేట్‌మెంట్","Statement date":"స్టేట్‌మెంట్ తేదీ","Details":"వివరాలు","Bill ₹":"బిల్లు ₹","Paid ₹":"చెల్లింపు ₹","Balance ₹":"బాకీ ₹","Total":"మొత్తం","Page":"పేజీ","Generated":"తయారు చేసిన తేదీ","Active only":"యాక్టివ్ మాత్రమే","Inactive (stopped)":"ఆపివేసినవి","Inactive":"ఆపివేసినది","Active":"యాక్టివ్","Make active again":"మళ్లీ యాక్టివ్ చేయి","Mark inactive (stopped supplying)":"ఆపివేసినట్లు గుర్తించు (సరఫరా ఆపారు)","Inactive vendors keep all bills and payments but are not offered for new bills.":"ఆపివేసిన సరఫరాదారుల బిల్లులు, చెల్లింపులు ఉంటాయి కానీ కొత్త బిల్లులకు చూపబడరు.","mark inactive? Bills and payments are kept; the vendor is just not offered for new bills.":"ఆపివేసినట్లు గుర్తించాలా? బిల్లులు, చెల్లింపులు ఉంటాయి; కొత్త బిల్లులకు మాత్రమే చూపబడరు.","Pick what this vendor supplies":"ఈ సరఫరాదారు ఏమి ఇస్తారో ఎంచుకోండి","⛽ From the Bore Log (diesel & casing)":"⛽ బోర్ లాగ్ నుండి (డీజిల్ & కేసింగ్)","Diesel the company paid for and casing pipes loaded from a vendor, saved in the Bore Log app. Tap one to fill a bill – it is then marked as billed.":"కంపెనీ చెల్లించిన డీజిల్, సరఫరాదారు నుండి లోడ్ చేసిన కేసింగ్ పైపులు (బోర్ లాగ్ యాప్). ఒకటి నొక్కితే బిల్ నిండుతుంది – తర్వాత బిల్ అయినట్లు గుర్తించబడుతుంది.","⤓ Load from Bore Log":"⤓ బోర్ లాగ్ నుండి తెచ్చు","not billed yet":"ఇంకా బిల్ కానివి","already billed":"బిల్ అయినవి","Nothing from the Bore Log yet.":"బోర్ లాగ్ నుండి ఇంకా ఏమీ లేదు.","Fill bill →":"బిల్ నింపు →","Vendor not found:":"సరఫరాదారు దొరకలేదు:","No vendor name in the Bore Log":"బోర్ లాగ్‌లో సరఫరాదారు పేరు లేదు","Pick vendor & fill":"సరఫరాదారుని ఎంచుకుని నింపు","From Bore Log":"బోర్ లాగ్ నుండి","Check the rate and tap Save bill":"రేటు చూసి బిల్ సేవ్ నొక్కండి","Not loaded:":"రాలేదు:"};
 var memStore={};
 /* Large storage: vendors, bills, payments and the email queue live in the phone database (IndexedDB),
    which holds far more than basic storage (about 5 MB). Falls back to basic storage if the database is not available. */
@@ -351,17 +359,19 @@ function stats(vid,skip){var b=0,p=0,ad=0,nb=0,np=0,last='';db.entries.forEach(f
 function nextId(prefix,list,pad){var max=0;list.forEach(function(x){if(String(x.id).indexOf(prefix)===0){var n=parseInt(String(x.id).slice(prefix.length),10);if(n>max)max=n;}});var n=String(max+1);while(pad&&n.length<pad)n='0'+n;return prefix+n;}
 function cls(d){return d>0.004?'due':(d<-0.004?'adv':'clr');}
 function balWord(d){return d>0.004?T('balance due'):(d<-0.004?T('advance'):T('settled'));}
-function catT(c){return T(c||'Other');}
+function catsOf(v){var a=String((v&&v.cat)||'').split(',').map(function(x){return x.trim();}).filter(Boolean);return a.length?a:['Other'];}
+function catT(c){return String(c||'Other').split(',').map(function(x){return T(x.trim());}).filter(Boolean).join(', ');}
+function isOff(v){return v&&v.status==='Inactive';}
 function telA(ph){var t=String(ph||'').replace(/[^\d+]/g,'');return t?'<a href="tel:'+esc(t)+'">📞 '+esc(ph)+'</a>':'';}
 
 /* ---------------- CSV ---------------- */
-var VCOLS=['Vendor ID','Vendor Name','Phone','Supplies','Village','Note','Added On','Saved At'];
-var BCOLS=['Line ID','Bill ID','Date','Vendor ID','Vendor Name','Supplies','Bill No','Item','Qty','Rate','Amount','Bill Total','Note','Saved At'];
+var VCOLS=['Vendor ID','Vendor Name','Phone','Supplies','Village','Note','Added On','Saved At','Status'];
+var BCOLS=['Line ID','Bill ID','Date','Vendor ID','Vendor Name','Supplies','Bill No','Item','Qty','Rate','Amount','Bill Total','Note','Saved At','Source IDs'];
 var PCOLS=['Payment ID','Date','Vendor ID','Vendor Name','Supplies','Amount','Mode','Reference No','For Bill','Note','Saved At'];
 function csvCell(c){c=c==null?'':String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}
 function toCsv(rows){return rows.map(function(r){return r.map(csvCell).join(',');}).join('\n');}
-function vendorRows(L){return [VCOLS].concat(L.map(function(v){return [v.id,v.name,v.phone,v.cat,v.village,v.note,v.created,v.savedAt];}));}
-function billRows(L){var r=[BCOLS];L.forEach(function(e){var v=vendorById(e.vendorId)||{};e.items.forEach(function(i,n){r.push([e.id+'-'+(n+1),e.id,e.date,e.vendorId,v.name,v.cat,e.billNo,i.name,i.qty,i.rate,i.amount,e.total,e.note,e.savedAt]);});});return r;}
+function vendorRows(L){return [VCOLS].concat(L.map(function(v){return [v.id,v.name,v.phone,v.cat,v.village,v.note,v.created,v.savedAt,v.status||'Active'];}));}
+function billRows(L){var r=[BCOLS];L.forEach(function(e){var v=vendorById(e.vendorId)||{};e.items.forEach(function(i,n){r.push([e.id+'-'+(n+1),e.id,e.date,e.vendorId,v.name,v.cat,e.billNo,i.name,i.qty,i.rate,i.amount,e.total,e.note,e.savedAt,e.src||'']);});});return r;}
 function payRows(L){return [PCOLS].concat(L.map(function(e){var v=vendorById(e.vendorId)||{};return [e.id,e.date,e.vendorId,v.name,v.cat,e.amount,e.mode,e.ref,e.billId,e.note,e.savedAt];}));}
 function parseCsv(t){t=String(t||'').replace(/^\uFEFF/,'');var rows=[],row=[],f='',q=false;
   for(var i=0;i<t.length;i++){var ch=t[i];
@@ -545,7 +555,7 @@ function applyLang(){document.documentElement.lang=LANG==='te'?'te':'en';
   document.querySelectorAll('[data-tp]').forEach(function(el){el.placeholder=T(el.getAttribute('data-tp'));});
   $('btnLang').textContent=LANG==='te'?'English':'తెలుగు';
   $('vCatF').innerHTML='<option value="">'+esc(T('All supplies'))+'</option>'+CATS.map(function(c){return '<option value="'+c+'">'+esc(T(c))+'</option>';}).join('');
-  $('vCatF').value=VCATF;drawSeg('vaCat',CATS,VCAT);drawSeg('pMode',MODES,PMODE);}
+  $('vCatF').value=VCATF;drawVCat();drawSeg('pMode',MODES,PMODE);}
 function drawSeg(id,list,cur){$(id).innerHTML=list.map(function(c){return '<button type="button" data-v="'+c+'" class="'+(c===cur?'on':'')+'">'+esc(T(c))+'</button>';}).join('');}
 
 /* ---------------- Vendors list & details ---------------- */
@@ -559,13 +569,13 @@ $('vFReset').addEventListener('click',function(){$('vQ').value='';VCATF='';$('vC
 ['bh','ph'].forEach(function(k){$(k+'Reset').addEventListener('click',function(){$(k+'Day').value='';$(k+'Q').value='';renderHist();});});
 function renderVList(){showReset('vF',!!($('vQ').value.trim()||VCATF||$('vShow').value!=='all'||$('vSort').value!=='bal'));
   var show=$('vShow').value,sort=$('vSort').value;
-  var L=db.vendors.map(function(v){return {v:v,s:stats(v.id)};}).filter(function(x){return vMatch(x.v,$('vQ').value)&&(!VCATF||x.v.cat===VCATF)&&(show==='all'||(show==='due'?x.s.due>0.004:x.s.due<=0.004));});
+  var L=db.vendors.map(function(v){return {v:v,s:stats(v.id)};}).filter(function(x){return vMatch(x.v,$('vQ').value)&&(!VCATF||catsOf(x.v).indexOf(VCATF)>=0)&&(show==='all'||(show==='active'?!isOff(x.v):show==='off'?isOff(x.v):show==='due'?x.s.due>0.004:x.s.due<=0.004));});
   L.sort(function(a,b){return sort==='name'?a.v.name.localeCompare(b.v.name):sort==='recent'?((b.s.last||b.v.created||'')>(a.s.last||a.v.created||'')?1:-1):b.s.due-a.s.due;});
   var tb=0,tp=0,td2=0;L.forEach(function(x){tb+=x.s.billed;tp+=x.s.paid;td2+=x.s.due;});
   $('vTiles').innerHTML='<div class="rt big"><b>'+rs(td2)+'</b><span>'+esc(T('Total balance due'))+' · '+L.length+' '+esc(T('vendor(s)'))+'</span></div><div class="rt"><b>'+L.length+'</b><span>'+esc(T('Vendors'))+'</span></div><div class="rt"><b>'+rs(tb)+'</b><span>'+esc(T('billed'))+'</span></div><div class="rt"><b>'+rs(tp)+'</b><span>'+esc(T('paid'))+'</span></div>';
   if(!db.vendors.length){$('vList').innerHTML='<div class="empty">'+esc(T('No vendors yet. Tap + Add vendor to add your pipe, diesel, hammer and bit suppliers.'))+'</div>';return;}
   if(!L.length){$('vList').innerHTML='<div class="empty">'+esc(T('Nothing matches your search.'))+'</div>';return;}
-  $('vList').innerHTML=L.map(function(x){var v=x.v,s=x.s;return '<div class="vrow" data-id="'+esc(v.id)+'"><div><div class="nm">'+esc(v.name)+'</div><small>'+esc(v.phone||'')+' · 🏷 '+esc(catT(v.cat))+(v.village?' · 📍 '+esc(v.village):'')+'</small><small>'+s.nb+' '+esc(T('bill(s)'))+' · '+esc(T('billed'))+' '+rs(s.billed)+' · '+esc(T('paid'))+' '+rs(s.paid)+'</small></div><div class="amt '+cls(s.due)+'">'+rs(Math.abs(s.due))+'</div></div>';}).join('');}
+  $('vList').innerHTML=L.map(function(x){var v=x.v,s=x.s;return '<div class="vrow'+(isOff(v)?' off':'')+'" data-id="'+esc(v.id)+'"><div><div class="nm">'+esc(v.name)+(isOff(v)?' <span class="offtag">'+esc(T('Inactive'))+'</span>':'')+'</div><small>'+esc(v.phone||'')+' · 🏷 '+esc(catT(v.cat))+(v.village?' · 📍 '+esc(v.village):'')+'</small><small>'+s.nb+' '+esc(T('bill(s)'))+' · '+esc(T('billed'))+' '+rs(s.billed)+' · '+esc(T('paid'))+' '+rs(s.paid)+'</small></div><div class="amt '+cls(s.due)+'">'+rs(Math.abs(s.due))+'</div></div>';}).join('');}
 $('vList').addEventListener('click',function(ev){var r=ev.target.closest('.vrow');if(!r)return;VSEL=r.getAttribute('data-id');VSETTLE=false;renderVDet();window.scrollTo(0,0);});
 function renderVDet(){var v=VSEL&&vendorById(VSEL),el=$('vDet');if(!v){el.classList.add('hidden');return;}el.classList.remove('hidden');
   var s=stats(v.id),nd=function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1);},B=bills(v.id).sort(nd),P=pays(v.id).sort(nd);
@@ -592,7 +602,7 @@ function renderVDet(){var v=VSEL&&vendorById(VSEL),el=$('vDet');if(!v){el.classL
    +'<details class="fold"><summary>🧾 '+esc(T('View all bills'))+' ('+B.length+') <small>'+esc(T('newest first'))+'</small></summary>'+(B.length?B.map(bi).join(''):'<div class="empty">'+esc(T('No bills yet.'))+'</div>')+'</details>'
    +'<details class="fold"><summary>💰 '+esc(T('View all payments'))+' ('+P.length+') <small>'+esc(T('newest first'))+'</small></summary>'+(P.length?P.map(pi).join(''):'<div class="empty">'+esc(T('No payments yet.'))+'</div>')+'</details>'
    +'<details class="fold"><summary>📒 '+esc(T('Account (oldest first)'))+'</summary>'+account(v.id).map(function(a){var e=a.e;return '<div class="line"><div>'+dmy(e.date)+' · '+esc(e.id)+'<small>'+esc(T('Balance'))+' '+rs(a.bal)+'</small></div><b class="'+(e.type==='bill'?'':'clr')+'">'+(e.type==='bill'?'+ '+rs(e.total):'− '+rs(e.amount))+'</b></div>';}).join('')+'</details>'
-   +'<div class="btns"><button class="btn alt" type="button" data-a="edit">✏️ '+esc(T('Edit vendor'))+'</button><button class="btn del" type="button" data-a="del">🗑 '+esc(T('Delete vendor'))+'</button></div>'
+   +'<div class="btns"><button class="btn alt" type="button" data-a="edit">✏️ '+esc(T('Edit vendor'))+'</button><button class="btn '+(isOff(v)?'':'del')+'" type="button" data-a="status">'+(isOff(v)?'▶ '+esc(T('Make active again')):'⏸ '+esc(T('Mark inactive (stopped supplying)')))+'</button></div>'+(isOff(v)?'<div class="hint">'+esc(T('Inactive vendors keep all bills and payments but are not offered for new bills.'))+'</div>':'')
    +'<div class="btns"><button class="btn wa" type="button" data-a="spdf">📄 '+esc(T('Share statement PDF'))+'</button><button class="btn" type="button" data-a="mail">✉️ '+esc(T('Email statement PDF'))+'</button></div>';}
 $('vDet').addEventListener('click',async function(ev){var b=ev.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a'),v=vendorById(VSEL);if(!v)return;
   if(a==='close'){VSEL=null;renderVDet();}
@@ -611,41 +621,41 @@ $('vDet').addEventListener('click',async function(ev){var b=ev.target.closest('[
   else if(a==='spdf'){toast(T('Making PDF…'));try{await sharePdf(stmtPdf(v),stmtName(v));}catch(x){toast('Could not make PDF: '+((x&&x.message)||x));}}
   else if(a==='mail'){if(!S.mailUrl){toast('Add the email link in Settings first.');return;}if(navigator.onLine===false){toast('No internet. Try again when online.');return;}
     toast(T('emailing…'));try{var j=await post(stmtMail(v));toast(j&&j.ok?'Statement PDF emailed to Gmail ✓':'Email not sent: '+((j&&j.error)||'?'));}catch(e){toast('Email not sent: '+((e&&e.message)||e));}}
-  else if(a==='del'){var mine=db.entries.filter(function(e){return e.vendorId===v.id;}),nb=mine.filter(function(e){return e.type==='bill';}).length,np=mine.length-nb;
-    if(!confirm('Delete '+v.name+(mine.length?' and its '+nb+' bill(s) and '+np+' payment(s)':'')+'?'+(mailOn()?'\nThey will also be removed from the Google Sheet.':'')))return;
-    mailVendor(v,'del',mine.length?nb+' bill(s), '+np+' payment(s)':'');
-    db.vendors=db.vendors.filter(function(x){return x.id!==v.id;});db.entries=db.entries.filter(function(e){return e.vendorId!==v.id;});persist();VSEL=null;toast(T('Deleted'));renderAll();}});
+  else if(a==='status'){var off=!isOff(v);if(off&&!confirm(v.name+': '+T('mark inactive? Bills and payments are kept; the vendor is just not offered for new bills.')))return;
+    v.status=off?'Inactive':'Active';v.savedAt=nowStr();v.mailed='';persist();mailVendor(v,'upd');toast(v.name+' · '+T(v.status));renderAll();}});
 
 /* ---------------- Add / edit vendor ---------------- */
-var VEDIT=null,VCAT='Pipes',VRET=null;
-$('vaCat').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;VCAT=b.getAttribute('data-v');drawSeg('vaCat',CATS,VCAT);});
-function resetVendorForm(){VEDIT=null;VCAT='Pipes';['vaName','vaPhone','vaVil','vaNote'].forEach(function(i){$(i).value='';});drawSeg('vaCat',CATS,VCAT);$('vaTitle').textContent=T('Add vendor');$('vaSave').textContent=T('Save vendor');}
-function editVendor(v){VEDIT=v.id;VRET=null;$('vaName').value=v.name;$('vaPhone').value=v.phone||'';$('vaVil').value=v.village||'';$('vaNote').value=v.note||'';VCAT=v.cat||'Other';drawSeg('vaCat',CATS,VCAT);$('vaTitle').textContent=T('Edit vendor ')+v.id;$('vaSave').textContent=T('Save vendor');go('v','vadd');}
+var VEDIT=null,VCAT='',VRET=null;
+function drawVCat(){var on=VCAT.split(',').map(function(x){return x.trim();});$('vaCat').innerHTML=CATS.map(function(c){var o=on.indexOf(c)>=0;return '<button type="button" data-v="'+c+'" class="'+(o?'on':'')+'">'+(o?'✓ ':'')+esc(T(c))+'</button>';}).join('');}
+$('vaCat').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var c=b.getAttribute('data-v'),on=VCAT.split(',').map(function(x){return x.trim();}).filter(Boolean),i=on.indexOf(c);if(i>=0)on.splice(i,1);else on.push(c);VCAT=CATS.filter(function(x){return on.indexOf(x)>=0;}).join(', ');drawVCat();});
+function resetVendorForm(){VEDIT=null;VCAT='';['vaName','vaPhone','vaVil','vaNote'].forEach(function(i){$(i).value='';});drawVCat();$('vaTitle').textContent=T('Add vendor');$('vaSave').textContent=T('Save vendor');}
+function editVendor(v){VEDIT=v.id;VRET=null;$('vaName').value=v.name;$('vaPhone').value=v.phone||'';$('vaVil').value=v.village||'';$('vaNote').value=v.note||'';VCAT=v.cat||'Other';drawVCat();$('vaTitle').textContent=T('Edit vendor ')+v.id;$('vaSave').textContent=T('Save vendor');go('v','vadd');}
 $('vaCancel').addEventListener('click',function(){var r=VRET;resetVendorForm();VRET=null;if(r)go(r,r+'entry');else go('v','vlist');});
 $('vaSave').addEventListener('click',function(){
   var name=$('vaName').value.trim(),phone=$('vaPhone').value.trim();
   if(!name){toast(T('Enter the vendor name'));return;}
+  if(!VCAT){toast(T('Pick what this vendor supplies'));return;}
   if(phone.replace(/\D/g,'').length<10){toast(T('Phone number needs at least 10 digits'));return;}
   var p10=phone.replace(/\D/g,'').slice(-10),dup=db.vendors.filter(function(x){return x.id!==VEDIT&&String(x.phone||'').replace(/\D/g,'').slice(-10)===p10;})[0];
   if(dup&&!confirm(T('This phone number is already saved for')+' '+dup.name+'. Save anyway?'))return;
   var v;
   if(VEDIT){v=vendorById(VEDIT);v.name=name;v.phone=phone;v.cat=VCAT;v.village=$('vaVil').value.trim();v.note=$('vaNote').value.trim();v.savedAt=nowStr();v.mailed='';persist();mailVendor(v,'upd');}
-  else{v={id:nextId('V-',db.vendors,3),name:name,phone:phone,cat:VCAT,village:$('vaVil').value.trim(),note:$('vaNote').value.trim(),created:today(),savedAt:nowStr()};db.vendors.push(v);persist();mailVendor(v,'new');}
+  else{v={id:nextId('V-',db.vendors,3),status:'Active',name:name,phone:phone,cat:VCAT,village:$('vaVil').value.trim(),note:$('vaNote').value.trim(),created:today(),savedAt:nowStr()};db.vendors.push(v);persist();mailVendor(v,'new');}
   toast(T('Saved')+' '+v.id+(mailOn()?' · '+T('emailing…'):''));
   var r=VRET;resetVendorForm();VRET=null;
   if(r==='b'){BV=v.id;$('bVq').value='';go('b','bentry');}else if(r==='p'){PV=v.id;$('pVq').value='';go('p','pentry');}else{VSEL=v.id;go('v','vlist');}});
 
 /* ---------------- Vendor picker (bill & payment) ---------------- */
-function fillVSel(sel,qid,cur){var q=$(qid).value,L=db.vendors.filter(function(v){return vMatch(v,q);}).sort(function(a,b){return a.name.localeCompare(b.name);});
+function fillVSel(sel,qid,cur){var q=$(qid).value,L=db.vendors.filter(function(v){return vMatch(v,q)&&!isOff(v);}).sort(function(a,b){return a.name.localeCompare(b.name);});
   if(cur&&!L.some(function(v){return v.id===cur;})){var cv=vendorById(cur);if(cv)L.unshift(cv);}
-  $(sel).innerHTML='<option value="">'+esc(T(L.length?'— Pick vendor —':'No vendor found – add a new one'))+'</option>'+L.map(function(v){return '<option value="'+esc(v.id)+'">'+esc(v.name+' · '+(v.phone||'')+' · '+T(v.cat||'Other'))+'</option>';}).join('');
+  $(sel).innerHTML='<option value="">'+esc(T(L.length?'— Pick vendor —':'No vendor found – add a new one'))+'</option>'+L.map(function(v){return '<option value="'+esc(v.id)+'">'+esc(v.name+' · '+(v.phone||'')+' · '+catT(v.cat))+'</option>';}).join('');
   $(sel).value=cur||'';if(!cur&&q.trim()&&L.length===1)$(sel).value=L[0].id;return $(sel).value;}
 function vInfo(id,skip){var v=vendorById(id);if(!v)return '';var s=stats(v.id,skip);return telA(v.phone)+' · 🏷 '+esc(catT(v.cat))+(v.village?' · 📍 '+esc(v.village):'')+' · <b class="'+(s.due>0.004?'due':'clr')+'">'+esc(s.due<-0.004?T('Advance'):T('Balance due'))+' '+rs(Math.abs(s.due))+'</b>';}
 
 /* ---------------- Bill entry ---------------- */
 var BV='',BEDIT=null,items=[];
 function blank(){return {name:'',qty:'',rate:''};}
-function newBill(vid){BEDIT=null;BV=vid||'';items=[blank()];$('bDate').value=today();$('bNo').value='';$('bNote').value='';$('bVq').value='';}
+function newBill(vid){BEDIT=null;BSRC='';BV=vid||'';items=[blank()];$('bDate').value=today();$('bNo').value='';$('bNote').value='';$('bVq').value='';}
 $('bNew').addEventListener('click',function(){newBill('');renderBEntry();});
 $('bDate').addEventListener('change',renderBEntry);
 $('bVq').addEventListener('input',function(){BV=fillVSel('bV','bVq','');renderBEntry(true);});
@@ -656,9 +666,10 @@ var DEFITEMS={Pipes:'Casing pipe 7",Casing pipe 10",Casing pipe 4.5",PVC pipe 4"
 function itemLists(){var o={};CATS.forEach(function(c){var t=(S.items&&S.items[c]!=null)?S.items[c]:DEFITEMS[c];o[c]=String(t||'').split(',').map(function(x){return x.trim();}).filter(Boolean);});return o;}
 function allItems(){var o=itemLists(),a=[];CATS.forEach(function(c){o[c].forEach(function(x){if(a.indexOf(x)<0)a.push(x);});});return a;}
 function lastRate(name){var best=null;db.entries.forEach(function(e){if(e.type!=='bill'||e.id===BEDIT)return;e.items.forEach(function(i){if(i.name!==name)return;var sc=(e.vendorId===BV?2:1);if(!best||sc>best.sc||(sc===best.sc&&e.date>=best.d))best={sc:sc,d:e.date,r:i.rate};});});return best?best.r:'';}
-function itemOpts(cur){var o=itemLists(),v=vendorById(BV),first=v&&o[v.cat]?v.cat:null,h='<option value="">'+esc(T('— Pick item —'))+'</option>',seen={};
+function itemOpts(cur){var o=itemLists(),v=vendorById(BV),mine=v?catsOf(v).filter(function(c){return o[c];}):CATS,h='<option value="">'+esc(T('— Pick item —'))+'</option>',seen={};
   var grp=function(c){var L=o[c].filter(function(x){return !seen[x];});if(!L.length)return '';L.forEach(function(x){seen[x]=1;});return '<optgroup label="'+esc(T(c))+'">'+L.map(function(x){return '<option value="'+esc(x)+'"'+(x===cur?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</optgroup>';};
-  if(first)h+=grp(first);CATS.forEach(function(c){if(c!==first)h+=grp(c);});
+  /* only the items of what this vendor supplies (tight mapping); an item already on the bill stays */
+  mine.forEach(function(c){h+=grp(c);});if(cur&&cur!=='__other'&&!seen[cur])h+='<option value="'+esc(cur)+'" selected>'+esc(cur)+'</option>';
   return h+'<option value="__other"'+(cur==='__other'?' selected':'')+'>'+esc(T('✎ Other – type new item'))+'</option>';}
 function drawItems(){var all=allItems();$('bItems').innerHTML=items.map(function(it,i){var a=num(it.qty)*num(it.rate),oth=it.other||(it.name&&all.indexOf(it.name)<0);it.other=!!oth;
   return '<div class="it"><select data-i="'+i+'" data-f="pick">'+itemOpts(oth?'__other':it.name)+'</select><input data-i="'+i+'" data-f="qty" type="number" inputmode="decimal" step="any" value="'+esc(it.qty)+'" placeholder="0"><input data-i="'+i+'" data-f="rate" type="number" inputmode="decimal" step="any" value="'+esc(it.rate)+'" placeholder="0"><button class="rm" type="button" data-rm="'+i+'" aria-label="Remove">✕</button>'
@@ -679,13 +690,41 @@ function renderBEntry(keepSel){if(!keepSel)BV=fillVSel('bV','bVq',BV);
   $('bEditing').classList.toggle('hidden',!BEDIT);$('bEditing').textContent=BEDIT?T('Editing ')+BEDIT:'';
   $('bSave').textContent=T(BEDIT?'Update bill':'Save bill');
   drawItems();bBal();}
+/* ---------------- Bills from the Bore Log app (company diesel fills, vendor casing loads) ---------------- */
+var BLC=[],BSRC='';
+function usedSrc(){var m={};db.entries.forEach(function(e){if(e.type==='bill'&&e.src)String(e.src).split(/[\s,]+/).forEach(function(x){if(x)m[x]=1;});});return m;}
+function vByName(n){n=String(n||'').trim().toLowerCase();if(!n)return null;var a=db.vendors.filter(function(v){return !isOff(v)&&v.name.trim().toLowerCase()===n;})[0];if(a)return a;
+  return db.vendors.filter(function(v){var x=v.name.trim().toLowerCase();return !isOff(v)&&x.length>2&&(x.indexOf(n)>=0||n.indexOf(x)>=0);})[0]||null;}
+function pipeItem(size){var d=String(size||'').replace(/[^0-9.]/g,''),L=itemLists().Pipes||[];for(var i=0;i<L.length;i++){if(d&&L[i].replace(/[^0-9.]/g,'')===d)return L[i];}return 'Casing pipe '+(size||'');}
+async function blLoad(){var m=$('blMsg');$('blList').innerHTML='';if(!S.mailUrl){m.textContent=T('Add the email link in Settings first.');return;}if(navigator.onLine===false){m.textContent=T('No internet. Try again when online.');return;}
+  m.textContent=T('Downloading…');
+  try{var j=await post({key:S.mailKey||'',type:'vendorfromlog'});if(!j||!j.ok)throw new Error((j&&j.error)||T('Update the Google script first.'));
+    var G={},add=function(k,o){if(!G[k])G[k]={kind:o.kind,ven:o.ven,bill:o.bill,date:o.date,item:o.item,qty:0,amt:0,ids:[]};var g=G[k];g.qty+=o.qty;g.amt+=o.amt;g.ids.push(o.id);if(o.date&&o.date<g.date)g.date=o.date;};
+    parseCsv(j.fills||'').forEach(function(r){var id=r['Fill ID'];if(!id||/^cust/i.test(r['Paid By']||''))return;var ven=String(r['Vendor']||'').trim(),bill=String(r['Bill No']||'').trim(),l=num(r['Litres']),a=num(r['Amount'])||l*num(r['Rate']);
+      add('F|'+ven.toLowerCase()+'|'+(bill||id),{kind:'Diesel',ven:ven,bill:bill,date:String(r['Date']||'').slice(0,10),item:(itemLists().Diesel||[])[0]||'Diesel (litres)',qty:l,amt:a,id:id});});
+    parseCsv(j.loads||'').forEach(function(r){var id=r['Load ID'];if(!id||!/^vendor/i.test(r['Loaded From']||''))return;var ven=String(r['Vendor']||'').trim(),bill=String(r['Bill No']||'').trim();
+      add('C|'+ven.toLowerCase()+'|'+(bill||id)+'|'+(r['Pipe Size']||''),{kind:'Pipes',ven:ven,bill:bill,date:String(r['Date']||'').slice(0,10),item:pipeItem(r['Pipe Size']),qty:num(r['Pipes']),amt:0,id:id});});
+    BLC=Object.keys(G).map(function(k){return G[k];}).sort(function(a,b){return a.date<b.date?1:-1;});blShow();}
+  catch(e){m.textContent=T('Not loaded:')+' '+((e&&e.message)||e);}}
+function blShow(){var used=usedSrc(),L=BLC.filter(function(g){return !g.ids.every(function(id){return used[id];});});
+  $('blMsg').textContent=BLC.length?L.length+' '+T('not billed yet')+' · '+(BLC.length-L.length)+' '+T('already billed'):T('Nothing from the Bore Log yet.');
+  $('blList').innerHTML=L.map(function(g){var i=BLC.indexOf(g),v=vByName(g.ven),rate=g.amt&&g.qty?Math.round(g.amt/g.qty*100)/100:'';
+    return '<div class="blc"><b>'+(g.kind==='Diesel'?'⛽ ':'🧱 ')+esc(g.item)+' · '+g.qty+'</b>'+(g.amt?' · '+rs(g.amt):'')+'<br><small>'+esc(dmy(g.date))+(g.bill?' · 🧾 '+esc(g.bill):'')+' · '+esc(g.ids.join(', '))+'</small><br>'
+      +(v?'<span>👷 '+esc(v.name)+'</span> <button class="btn sm" type="button" data-blf="'+i+'">'+esc(T('Fill bill →'))+'</button>'
+         :'<span class="due">⚠ '+esc(g.ven?T('Vendor not found:')+' '+g.ven:T('No vendor name in the Bore Log'))+'</span> <button class="btn sm alt" type="button" data-blv="'+i+'">'+esc(T('+ Add vendor'))+'</button>'+(db.vendors.length?' <button class="btn sm alt" type="button" data-blp="'+i+'">'+esc(T('Pick vendor & fill'))+'</button>':''))+'</div>';}).join('');}
+$('blLoad').addEventListener('click',blLoad);
+function blFill(g,vid){newBill(vid);items=[{name:g.item,qty:String(g.qty),rate:g.amt&&g.qty?String(Math.round(g.amt/g.qty*100)/100):''}];$('bNo').value=g.bill||'';$('bDate').value=g.date||today();$('bNote').value=T('From Bore Log')+': '+g.ids.join(', ');BSRC=g.ids.join(', ');renderBEntry();window.scrollTo(0,0);toast(T('Check the rate and tap Save bill'));}
+$('blList').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var f=b.getAttribute('data-blf'),nv=b.getAttribute('data-blv'),pk=b.getAttribute('data-blp');
+  if(f!=null){var g=BLC[+f];blFill(g,vByName(g.ven).id);}
+  else if(pk!=null){blFill(BLC[+pk],'');}
+  else if(nv!=null){var g2=BLC[+nv];resetVendorForm();VRET='b';$('vaName').value=g2.ven||'';VCAT=g2.kind;drawVCat();go('v','vadd');}});
 $('bSave').addEventListener('click',function(){
   if(!vendorById(BV)){toast(T('Pick the vendor'));return;}
   var good=items.filter(function(it){return String(it.name).trim()&&num(it.qty)>0;}).map(function(it){return {name:String(it.name).trim(),qty:num(it.qty),rate:num(it.rate),amount:num(it.qty)*num(it.rate)};});
   if(!good.length){toast(T('Add at least one item with quantity'));return;}
   var total=good.reduce(function(s,x){return s+x.amount;},0),date=$('bDate').value||today(),e,act;
   if(BEDIT){e=entryById(BEDIT);act='upd';}else{e={id:nextId('VB-'+idDate(date)+'-',db.entries),type:'bill'};db.entries.push(e);act='new';}
-  e.vendorId=BV;e.date=date;e.billNo=$('bNo').value.trim();e.note=$('bNote').value.trim();e.items=good;e.total=total;e.savedAt=nowStr();e.mailed='';
+  if(!BEDIT&&BSRC)e.src=BSRC;BSRC='';e.vendorId=BV;e.date=date;e.billNo=$('bNo').value.trim();e.note=$('bNote').value.trim();e.items=good;e.total=total;e.savedAt=nowStr();e.mailed='';
   persist();mailBill(e,act);toast(T('Saved')+' '+e.id+' · '+rs(total)+(mailOn()?' · '+T('emailing…'):''));
   newBill(BV);renderBEntry();});
 function loadBill(e){BEDIT=e.id;BV=e.vendorId;$('bVq').value='';$('bDate').value=e.date;$('bNo').value=e.billNo||'';$('bNote').value=e.note||'';items=e.items.map(function(i){return {name:i.name,qty:String(i.qty),rate:String(i.rate)};});go('b','bentry');}
@@ -747,7 +786,7 @@ function renderHist(){var isB=SEC==='b',k=isB?'bh':'ph',L=isB?bills():pays();
 
 /* ---------------- Settings ---------------- */
 function fillItemsSet(){var o=itemLists();$('itmBox').innerHTML=CATS.map(function(c){return '<div class="line"><div><b>'+esc(T(c))+'</b><small>'+esc(o[c].join(', ')||'-')+'</small></div></div>';}).join('');}
-/* Shared settings in the Google Sheet ("Vendor Settings" tab): every phone loads the latest on open */
+/* Shared settings in the Google Sheet ("Settings" tab): every phone loads the latest on open */
 function itemsMap(){var o=itemLists(),m={};CATS.forEach(function(c){m['items'+c]=o[c].join(', ');});return m;}
 function useRemote(set){var it={},any=false;CATS.forEach(function(c){if(set&&set['items'+c]!=null){it[c]=String(set['items'+c]).split(',').map(function(x){return x.trim();}).filter(Boolean).join(', ');any=true;}});
   if(!any)return false;var cur=itemLists();S.items={};CATS.forEach(function(c){S.items[c]=it[c]!=null?it[c]:cur[c].join(', ');});S.setLoaded=nowStr();lsSet(SKEY,JSON.stringify(S));return true;}
@@ -770,8 +809,8 @@ $('mRestore').addEventListener('click',async function(){if(!S.mailUrl){toast('Ad
   if(!confirm('Bring back vendors, bills and payments from the Google Sheet? Nothing on this phone is deleted.'))return;toast('Downloading…');
   try{var j=await post({key:S.mailKey||'',type:'vendorexport'});if(!j||!j.ok)throw new Error((j&&j.error)||'Update the Google script first.');
     var nv=0,nb=0,np=0,B={};
-    parseCsv(j.vendors).forEach(function(r){if(!r['Vendor ID']||vendorById(r['Vendor ID']))return;db.vendors.push({id:r['Vendor ID'],name:r['Vendor Name'],phone:r['Phone'],cat:r['Supplies']||'Other',village:r['Village'],note:r['Note'],created:r['Added On'],savedAt:r['Saved At'],mailed:'Google Sheet'});nv++;});
-    parseCsv(j.bills).forEach(function(r){var id=r['Bill ID'];if(!id||entryById(id))return;var b=B[id]||(B[id]={id:id,type:'bill',vendorId:r['Vendor ID'],date:r['Date'],billNo:r['Bill No'],note:r['Note'],items:[],total:0,savedAt:r['Saved At'],mailed:'Google Sheet'});var it={name:r['Item'],qty:num(r['Qty']),rate:num(r['Rate']),amount:num(r['Amount'])};b.items.push(it);b.total+=it.amount;});
+    parseCsv(j.vendors).forEach(function(r){if(!r['Vendor ID']||vendorById(r['Vendor ID']))return;db.vendors.push({id:r['Vendor ID'],name:r['Vendor Name'],phone:r['Phone'],cat:r['Supplies']||'Other',village:r['Village'],note:r['Note'],created:r['Added On'],savedAt:r['Saved At'],status:r['Status']==='Inactive'?'Inactive':'Active',mailed:'Google Sheet'});nv++;});
+    parseCsv(j.bills).forEach(function(r){var id=r['Bill ID'];if(!id||entryById(id))return;var b=B[id]||(B[id]={id:id,type:'bill',vendorId:r['Vendor ID'],date:r['Date'],billNo:r['Bill No'],note:r['Note'],src:r['Source IDs']||'',items:[],total:0,savedAt:r['Saved At'],mailed:'Google Sheet'});var it={name:r['Item'],qty:num(r['Qty']),rate:num(r['Rate']),amount:num(r['Amount'])};b.items.push(it);b.total+=it.amount;});
     Object.keys(B).forEach(function(k){db.entries.push(B[k]);nb++;});
     if(j.settings)useRemote(j.settings);
     parseCsv(j.pays).forEach(function(r){if(!r['Payment ID']||entryById(r['Payment ID']))return;db.entries.push({id:r['Payment ID'],type:'pay',vendorId:r['Vendor ID'],date:r['Date'],amount:num(r['Amount']),mode:r['Mode']||'Cash',settle:r['Mode']==='Settle-up',ref:r['Reference No'],billId:r['For Bill'],note:r['Note'],savedAt:r['Saved At'],mailed:'Google Sheet'});np++;});
@@ -829,5 +868,83 @@ setTimeout(function(){sendMails(false);},3000);
 })();
 
 </script>
+<script>window.MBC={set:'view-set',up:'mSync',down:'mRestore',skey:'mb_vendor_settings'};</script>
+<!-- ===== MB COMMON (same block in every Manikanta Borewells app): font size, Telugu & overlap fixes, colour guide,
+     Google Sheet upload/download at the top right of Settings, automatic download, activity log ===== -->
+<style id="mbcommon-css">
+html[lang=te] body{line-height:1.6}
+html[lang=te] button,html[lang=te] .seg button,html[lang=te] label,html[lang=te] .btn{line-height:1.45;padding-block:10px}
+body{font-family:system-ui,"Segoe UI",Roboto,"Noto Sans Telugu","Nirmala UI","Gautami",sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,select,textarea{box-sizing:border-box;min-width:0;max-width:100%}
+.row>*,.btns>*{min-width:0}
+label,.hint,.info,small{overflow-wrap:anywhere}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-height:46px}
+.btn,.seg button{white-space:normal;overflow-wrap:anywhere}
+input:invalid{border-color:#B3261E!important;background:#FDECEA}
+input.mbbad,select.mbbad,.seg.mbbad{outline:2px solid #B3261E;outline-offset:1px;background:#FDECEA}
+#err,#lErr,#fErr,#cErr,.err,.errmsg{color:#B3261E!important;font-weight:700}
+.due,b.due,.amt.due,.pend b{color:#B3261E!important}
+.clr,b.clr,.amt.clr{color:#2E7D32!important}
+.adv,b.adv,.amt.adv{color:#B26A00!important}
+.mbtop{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-block-end:12px}
+.mbtop .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mbtop button{padding:9px 12px;border-radius:10px;border:1px solid var(--bd,#ccc);background:var(--card,#fff);color:var(--tx,#111);font-size:15px;font-weight:700}
+.mbtop button.on{background:var(--g,#1B4D42);color:#fff;border-color:var(--g,#1B4D42)}
+.mbtop .sync button{background:var(--g,#1B4D42);color:#fff;border-color:var(--g,#1B4D42)}
+.mbleg{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:14px;margin-block:6px}
+.mbleg span{padding:6px 8px;border-radius:8px;border:1px solid var(--bd,#ccc)}
+.mbact{font-size:13px;max-height:360px;overflow:auto}.mbact div{padding:5px 0;border-block-end:1px dashed var(--bd,#ccc)}
+</style>
+<script id="mbcommon-js">
+(function(){'use strict';
+var C=window.MBC||{};function $(i){return document.getElementById(i);}
+function te(){return document.documentElement.lang==='te';}
+function L(en,tl){return te()?tl:en;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function cfg(){try{var s=JSON.parse(localStorage.getItem(C.skey)||'{}');return {url:s.mailUrl||'',key:s.mailKey||''};}catch(e){return {url:'',key:''};}}
+/* ---- font size (shared by all apps on this phone) ---- */
+var FS=parseFloat(localStorage.getItem('mb_font')||'1')||1;
+function applyFS(){document.body.style.zoom=FS;}
+/* ---- Settings: top bar ---- */
+function bar(){var set=$(C.set);if(!set)return;var b=$('mbTop');if(!b){b=document.createElement('div');b.id='mbTop';b.className='mbtop';set.insertBefore(b,set.firstChild);
+    b.addEventListener('click',function(ev){var x=ev.target.closest('button');if(!x)return;var f=x.getAttribute('data-fs');
+      if(f){FS=f==='-'?Math.max(0.85,Math.round((FS-0.1)*100)/100):f==='+'?Math.min(1.5,Math.round((FS+0.1)*100)/100):1;localStorage.setItem('mb_font',String(FS));applyFS();bar();return;}
+      if(x.hasAttribute('data-up')&&$(C.up))$(C.up).click();
+      if(x.hasAttribute('data-down')&&$(C.down))$(C.down).click();});}
+  b.innerHTML='<div class="grp"><span>'+L('Text size','అక్షరాల సైజు')+'</span><button type="button" data-fs="-">A−</button><button type="button" data-fs="0" class="'+(FS===1?'on':'')+'">A</button><button type="button" data-fs="+">A+</button></div>'
+   +(C.noSync?'':'<div class="grp sync"><button type="button" data-up="1">⤒ '+L('Upload','అప్‌లోడ్')+'</button><button type="button" data-down="1">⤓ '+L('Download','డౌన్‌లోడ్')+'</button></div>');
+  var g=$('mbExtra');if(!g){g=document.createElement('section');g.id='mbExtra';g.className='card';set.appendChild(g);
+    g.addEventListener('click',function(ev){if(ev.target.closest('[data-act-load]'))loadAct();});}
+  g.innerHTML='<h2>'+L('Colour guide (all apps)','రంగుల గైడ్ (అన్ని యాప్‌లు)')+'</h2><div class="mbleg">'
+   +'<span style="color:#B3261E">● '+L('Red = due / pending (money still to pay or receive), errors','ఎరుపు = బాకీ / పెండింగ్, తప్పులు')+'</span>'
+   +'<span style="color:#2E7D32">● '+L('Green = paid / cleared / OK','ఆకుపచ్చ = చెల్లించారు / సరిపోయింది')+'</span>'
+   +'<span style="color:#B26A00">● '+L('Orange = advance / given to cut later','నారింజ = అడ్వాన్స్ / తర్వాత కోత')+'</span>'
+   +'<span style="color:#1565C0">● '+L('Blue = bills, purchases, items supplied','నీలం = బిల్లులు, కొనుగోళ్లు, సరఫరా')+'</span></div>'
+   +'<div class="hint">'+L('⤒ Upload sends everything on this phone to the Google Sheet. ⤓ Download brings in what other phones saved (nothing on this phone is deleted). The app also downloads by itself when it opens and when the internet comes back.','⤒ అప్‌లోడ్ ఈ ఫోన్‌లోని అన్నింటినీ గూగుల్ షీట్‌కు పంపుతుంది. ⤓ డౌన్‌లోడ్ ఇతర ఫోన్లు సేవ్ చేసినవి తెస్తుంది (ఈ ఫోన్‌లో ఏదీ తొలగించదు). యాప్ తెరిచినప్పుడు, ఇంటర్నెట్ వచ్చినప్పుడు స్వయంగా డౌన్‌లోడ్ చేస్తుంది.')+'</div>'
+   +'<details class="fold"><summary>📜 '+L('Activity log (all phones)','కార్యకలాపాల లాగ్ (అన్ని ఫోన్లు)')+'</summary><button class="btn alt" type="button" data-act-load="1">⤓ '+L('Load last 100','చివరి 100 తెచ్చు')+'</button><div class="mbact" id="mbAct"></div></details>';}
+async function loadAct(){var c=cfg(),el=$('mbAct');if(!c.url){el.textContent=L('Add the email link in Settings first.','ముందుగా సెట్టింగ్స్‌లో ఈమెయిల్ లింక్ ఇవ్వండి.');return;}
+  el.textContent='…';try{var r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:c.key,type:'activity'})});var j=await r.json();
+    if(!j||!j.ok||!j.rows)throw new Error((j&&j.error)||L('Update the Google script first.','ముందుగా గూగుల్ స్క్రిప్ట్ అప్‌డేట్ చేయండి.'));
+    el.innerHTML=j.rows.length?j.rows.map(function(x){return '<div><b>'+esc(x[0])+'</b> · '+esc(x[1])+' · '+esc(x[2])+'<br>'+esc(x[3])+'</div>';}).join(''):'—';}
+  catch(e){el.textContent=String((e&&e.message)||e);}}
+/* ---- automatic download from the Google Sheet (other phones' work) ---- */
+var last=0;
+function autoDown(){if(C.noAuto||!$(C.down))return;var c=cfg();if(!c.url||!c.key||navigator.onLine===false)return;if(Date.now()-last<120000)return;last=Date.now();
+  /* the first question ("bring back …?") is answered OK; any later question (e.g. "replace this phone's copy?") is answered Cancel = keep this phone's copy */
+  var oc=window.confirm,n=0,done=function(){window.confirm=oc;};window.confirm=function(){n++;if(n===1)return true;done();return false;};
+  try{$(C.down).click();}catch(e){done();}setTimeout(done,15000);}
+/* ---- ↺ Reset filters (for screens that did not have one) ---- */
+function resets(){(C.resets||[]).forEach(function(ids){var els=ids.map($).filter(Boolean);if(!els.length||$('mbR_'+ids[0]))return;
+  var last=els[els.length-1],host=last.closest('.f')||last.parentNode,b=document.createElement('button');b.type='button';b.id='mbR_'+ids[0];b.className='btn alt sm';b.style.marginBlock='4px 8px';
+  b.textContent='↺ '+L('Reset filters','ఫిల్టర్లు రీసెట్');host.parentNode.insertBefore(b,host.nextSibling);
+  b.addEventListener('click',function(){els.forEach(function(e){if(e.tagName==='SELECT')e.selectedIndex=0;else e.value='';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));});});});}
+function boot(){applyFS();bar();resets();setTimeout(autoDown,4000);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.addEventListener('online',function(){setTimeout(autoDown,1500);});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)autoDown();});
+new MutationObserver(function(){bar();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
+
 </body>
 </html>
