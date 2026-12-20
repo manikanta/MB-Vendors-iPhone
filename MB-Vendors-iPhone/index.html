@@ -703,7 +703,7 @@ async function blLoad(){var m=$('blMsg');$('blList').innerHTML='';if(!S.mailUrl)
     parseCsv(j.fills||'').forEach(function(r){var id=r['Fill ID'];if(!id||/^cust/i.test(r['Paid By']||''))return;var ven=String(r['Vendor']||'').trim(),bill=String(r['Bill No']||'').trim(),l=num(r['Litres']),a=num(r['Amount'])||l*num(r['Rate']);
       add('F|'+ven.toLowerCase()+'|'+(bill||id),{kind:'Diesel',ven:ven,bill:bill,date:String(r['Date']||'').slice(0,10),item:(itemLists().Diesel||[])[0]||'Diesel (litres)',qty:l,amt:a,id:id});});
     parseCsv(j.loads||'').forEach(function(r){var id=r['Load ID'];if(!id||!/^vendor/i.test(r['Loaded From']||''))return;var ven=String(r['Vendor']||'').trim(),bill=String(r['Bill No']||'').trim();
-      add('C|'+ven.toLowerCase()+'|'+(bill||id)+'|'+(r['Pipe Size']||''),{kind:'Pipes',ven:ven,bill:bill,date:String(r['Date']||'').slice(0,10),item:pipeItem(r['Pipe Size']),qty:num(r['Pipes']),amt:0,id:id});});
+      add('C|'+ven.toLowerCase()+'|'+(bill||id)+'|'+(r['Pipe Size']||''),{kind:'Pipes',ven:ven,bill:bill,date:String(r['Date']||'').slice(0,10),item:pipeItem(r['Pipe Size']),qty:num(r['Pipes']),amt:num(r['Amount'])||num(r['Pipes'])*num(r['Rate per Pipe']),id:id});});
     BLC=Object.keys(G).map(function(k){return G[k];}).sort(function(a,b){return a.date<b.date?1:-1;});blShow();}
   catch(e){m.textContent=T('Not loaded:')+' '+((e&&e.message)||e);}}
 function blShow(){var used=usedSrc(),L=BLC.filter(function(g){return !g.ids.every(function(id){return used[id];});});
