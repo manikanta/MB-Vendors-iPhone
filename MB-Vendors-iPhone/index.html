@@ -9,9 +9,6 @@
 <meta name="apple-mobile-web-app-title" content="MB Vendors">
 <meta name="theme-color" content="#1B4D42">
 <title>Manikanta Borewells – Vendors</title>
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="manifest" href="manifest.webmanifest">
-
 <style>
 :root{--g:#1B4D42;--gl:#DDEBE6;--y:#FFF2CC;--bg:#F4F6F5;--card:#FFFFFF;--tx:#1A1A1A;--mu:#5A6B66;--bd:#C9D6D1;--bad:#B3261E;--ok:#2E7D32}
 @media (prefers-color-scheme: dark){:root{--bg:#101614;--card:#18211E;--tx:#ECF2EF;--mu:#9DB0A9;--bd:#2E3D38;--gl:#22332D;--y:#3A3420;--bad:#EF7A6D;--ok:#6FCF8A}}
@@ -128,6 +125,24 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
 .settle{background:var(--y);border:1px solid #E0C26A;border-radius:12px;padding:10px;margin-block-start:8px}
 .editing{background:var(--y);border-radius:8px;padding:8px;font-size:13px;margin-block-end:8px}
 .vrow.off{opacity:.6}.offtag{font-size:11px;padding:1px 6px;border-radius:8px;background:#888;color:#fff;vertical-align:middle}.blc{border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin-block:6px}.blc .due{color:var(--bad)}
+nav .tabrow{display:none!important}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-block-end:10px}.bhead h2{margin:0;font-size:20px;color:var(--g)}.bhead span{display:flex;gap:6px}.bhead .btn{width:auto;padding:10px 14px;flex:none;margin:0}.bhead .btn.alt{padding:10px 10px}
+.bkb{width:100%;margin-block-end:10px;padding:10px}
+.fold{display:block;width:100%;background:none;border:none;padding:6px 0;font-size:15px;font-weight:700;color:var(--g);text-align:start;font-family:inherit}
+.lsteps{display:flex;gap:4px;margin-block:0 10px}
+.lsteps button{flex:1;min-width:0;padding:7px 2px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-size:12px;font-weight:600;line-height:1.15;font-family:inherit}
+.lsteps button b{display:block;font-size:17px;line-height:1.1}
+.lsteps button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.lsteps button.done:not(.on){border-color:#2E7D32;color:#2E7D32}
+.lsteps button.bad{border:2px solid var(--bad)!important;color:var(--bad)}
+.lsteps button.bad.on{background:var(--bad);color:#fff}
+.lstool{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-block-end:6px;font-size:13px;color:var(--mu)}
+.lstool button{border:1px solid var(--bd);background:var(--card);color:var(--g);border-radius:20px;padding:5px 10px;font-size:13px;font-weight:600;font-family:inherit}
+.lsbar{position:fixed;inset-inline:0;inset-block-end:0;z-index:6;display:flex;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom) + 8px);background:var(--card);border-block-start:1px solid var(--bd);box-shadow:0 -2px 8px rgba(0,0,0,.08)}
+.lsbar .btn{flex:1;padding:12px;margin:0}.lsbar .btn.alt{flex:.7}
+.stepmode{padding-block-end:80px}
+.stepmode > section.card.lsoff{display:none}
+#view-bentry.stepmode #bSave,#view-pentry.stepmode #pSave{display:none}
 </style>
 </head>
 <body>
@@ -146,11 +161,13 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
 <main>
 <!-- ============ VENDORS LIST ============ -->
 <div id="view-vlist">
+  <div class="bhead"><h2 data-t="Vendors">Vendors</h2><span><button class="btn" id="hvAdd" type="button" data-t="+ Add vendor">+ Add vendor</button></span></div>
   <section class="card hidden" id="vDet"></section>
   <section class="card">
-    <h2 data-t="Vendor summary">Vendor summary</h2>
-    <div class="f"><label data-t="Search name, phone or village">Search name, phone or village</label>
-      <div class="qwrap"><input id="vQ" data-tp="All vendors" placeholder="All vendors" autocomplete="off"><button class="qx" id="vQx" type="button">×</button></div></div>
+    <div class="f">
+      <div class="qwrap"><input id="vQ" data-tp="Search name, phone or village" placeholder="Search name, phone or village" autocomplete="off"><button class="qx" id="vQx" type="button">×</button></div></div>
+    <button type="button" class="fold" id="vFold" aria-expanded="false" data-t="⋯ Filters & totals">⋯ Filters &amp; totals</button>
+    <div id="vFBody" class="hidden">
     <div class="row">
       <div class="f"><label data-t="Supplies">Supplies</label><select id="vCatF"></select></div>
       <div class="f"><label data-t="Show">Show</label><select id="vShow"><option value="all" data-t="All vendors">All vendors</option><option value="due" data-t="With balance due">With balance due</option><option value="paid" data-t="Fully paid">Fully paid</option><option value="active" data-t="Active only">Active only</option><option value="off" data-t="Inactive (stopped)">Inactive (stopped)</option></select></div>
@@ -158,12 +175,14 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
     <div class="f"><label data-t="Sort by">Sort by</label><select id="vSort"><option value="bal" data-t="Highest balance">Highest balance</option><option value="name" data-t="Name">Name</option><option value="recent" data-t="Most recent">Most recent</option></select></div>
 <div class="fbar"><span class="fon hidden" id="vFOn" data-t="Filters on">Filters on</span><button class="btn alt sm hidden" id="vFReset" type="button" data-t="↺ Reset filters">↺ Reset filters</button></div>
     <div class="rtiles" id="vTiles"></div>
+    </div>
     <div id="vList"></div>
   </section>
 </div>
 
 <!-- ============ ADD VENDOR ============ -->
 <div id="view-vadd" class="hidden">
+  <button class="btn alt bkb" id="vaBack" type="button" data-t="← Back to vendors">← Back to vendors</button>
   <section class="card">
     <h2 id="vaTitle" data-t="Add vendor">Add vendor</h2>
     <div class="row">
@@ -179,14 +198,11 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
 
 <!-- ============ BILL ENTRY ============ -->
 <div id="view-bentry" class="hidden">
-  <button class="btn alt wide" id="bNew" type="button" style="margin-block-end:12px" data-t="+ New bill">+ New bill</button>
-  <section class="card">
-    <h2 data-t="⛽ From the Bore Log (diesel & casing)">⛽ From the Bore Log (diesel &amp; casing)</h2>
-    <div class="hint" data-t="Diesel the company paid for and casing pipes loaded from a vendor, saved in the Bore Log app. Tap one to fill a bill – it is then marked as billed.">Diesel the company paid for and casing pipes loaded from a vendor, saved in the Bore Log app. Tap one to fill a bill – it is then marked as billed.</div>
-    <button class="btn alt wide" id="blLoad" type="button" data-t="⤓ Load from Bore Log">⤓ Load from Bore Log</button>
-    <div class="hint" id="blMsg"></div><div id="blList"></div>
-  </section>
+  <button class="btn alt bkb" id="bkB" type="button" data-t="← Back to bills">← Back to bills</button>
+  <button class="hidden" id="bNew" type="button"></button>
   <div class="editing hidden" id="bEditing"></div>
+  <div class="lstool"><span id="bsInfo"></span><span><b id="bsTot" style="color:var(--g);margin-inline-end:6px"></b><button type="button" id="bsMode"></button></span></div>
+  <div class="lsteps hidden" id="bSteps"></div>
   <section class="card">
     <h2 data-t="Bill from vendor">Bill from vendor</h2>
     <div class="row">
@@ -212,15 +228,24 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
     <div id="bBal"></div>
   </section>
   <button class="btn wide" id="bSave" type="button" data-t="Save bill">Save bill</button>
+  <div class="lsbar hidden" id="bsBar"><button class="btn alt" id="bsPrev" type="button"></button><button class="btn" id="bsNext" type="button"></button></div>
 </div>
 
 <!-- ============ BILL HISTORY ============ -->
 <div id="view-bhist" class="hidden">
+  <div class="bhead"><h2 data-t="Bills">Bills</h2><span><button class="btn alt" id="hbRef" type="button" data-t="⤓ Refresh">⤓ Refresh</button><button class="btn" id="hbNew" type="button" data-t="+ New bill">+ New bill</button></span></div>
+  <section class="card">
+    <h2 data-t="🕳 From the Bore Log – not billed yet">🕳 From the Bore Log – not billed yet</h2>
+    <div class="hint" data-t="Diesel the company paid for and casing pipes loaded from a vendor, saved in the Bore Log app. Tap one to fill a bill – it is then marked as billed.">Diesel the company paid for and casing pipes loaded from a vendor, saved in the Bore Log app. Tap one to fill a bill – it is then marked as billed.</div>
+    <button class="btn alt wide hidden" id="blLoad" type="button" data-t="⤓ Load from Bore Log">⤓ Load from Bore Log</button>
+    <div class="hint" id="blMsg"></div><div id="blList"></div>
+  </section>
   <section class="card">
     <h2 data-t="Bills (this phone)">Bills (this phone)</h2>
-    <div class="f"><label data-t="Show day">Show day</label><select id="bhDay"></select></div>
-    <div class="f"><label data-t="Search name, phone or ID">Search name, phone or ID</label>
-      <div class="qwrap"><input id="bhQ" autocomplete="off"><button class="qx" id="bhQx" type="button">×</button></div></div>
+    <div class="f">
+      <div class="qwrap"><input id="bhQ" autocomplete="off" data-tp="Search name, phone, village or ID" placeholder="Search name, phone, village or ID"><button class="qx" id="bhQx" type="button">×</button></div></div>
+    <button type="button" class="fold" id="bhFold" aria-expanded="false" data-t="⋯ Filter by day">⋯ Filter by day</button>
+    <div id="bhFBody" class="hidden"><div class="f"><label data-t="Show day">Show day</label><select id="bhDay"></select></div></div>
 <div class="fbar"><span class="fon hidden" id="bhOn" data-t="Filters on">Filters on</span><button class="btn alt sm hidden" id="bhReset" type="button" data-t="↺ Reset filters">↺ Reset filters</button></div>
     <div class="hint" id="bhSum"></div>
     <div id="bhList"></div>
@@ -229,8 +254,11 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
 
 <!-- ============ PAYMENT ENTRY ============ -->
 <div id="view-pentry" class="hidden">
-  <button class="btn alt wide" id="pNew" type="button" style="margin-block-end:12px" data-t="+ New payment">+ New payment</button>
+  <button class="btn alt bkb" id="bkP" type="button" data-t="← Back to payments">← Back to payments</button>
+  <button class="hidden" id="pNew" type="button"></button>
   <div class="editing hidden" id="pEditing"></div>
+  <div class="lstool"><span id="psInfo"></span><span><b id="psTot" style="color:var(--g);margin-inline-end:6px"></b><button type="button" id="psMode"></button></span></div>
+  <div class="lsteps hidden" id="pSteps"></div>
   <section class="card">
     <h2 data-t="Payment to vendor">Payment to vendor</h2>
     <div class="row">
@@ -257,15 +285,18 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
     <div id="pBal"></div>
   </section>
   <button class="btn wide" id="pSave" type="button" data-t="Save payment">Save payment</button>
+  <div class="lsbar hidden" id="psBar"><button class="btn alt" id="psPrev" type="button"></button><button class="btn" id="psNext" type="button"></button></div>
 </div>
 
 <!-- ============ PAYMENT HISTORY ============ -->
 <div id="view-phist" class="hidden">
+  <div class="bhead"><h2 data-t="Payments">Payments</h2><span><button class="btn" id="hpNew" type="button" data-t="+ Add payment">+ Add payment</button></span></div>
   <section class="card">
     <h2 data-t="Payments made (this phone)">Payments made (this phone)</h2>
-    <div class="f"><label data-t="Show day">Show day</label><select id="phDay"></select></div>
-    <div class="f"><label data-t="Search name, phone or ID">Search name, phone or ID</label>
-      <div class="qwrap"><input id="phQ" autocomplete="off"><button class="qx" id="phQx" type="button">×</button></div></div>
+    <div class="f">
+      <div class="qwrap"><input id="phQ" autocomplete="off" data-tp="Search name, phone, village or ID" placeholder="Search name, phone, village or ID"><button class="qx" id="phQx" type="button">×</button></div></div>
+    <button type="button" class="fold" id="phFold" aria-expanded="false" data-t="⋯ Filter by day">⋯ Filter by day</button>
+    <div id="phFBody" class="hidden"><div class="f"><label data-t="Show day">Show day</label><select id="phDay"></select></div></div>
 <div class="fbar"><span class="fon hidden" id="phOn" data-t="Filters on">Filters on</span><button class="btn alt sm hidden" id="phReset" type="button" data-t="↺ Reset filters">↺ Reset filters</button></div>
     <div class="hint" id="phSum"></div>
     <div id="phList"></div>
@@ -309,6 +340,7 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
     <input type="file" id="bkFile" accept=".json,application/json" class="hidden">
     <div class="hint" data-t="Everything is saved on this phone. The Google Sheet and the emails keep a full copy.">Everything is saved on this phone. The Google Sheet and the emails keep a full copy.</div>
   </section>
+  <div class="hint" style="text-align:center" id="appVer">Vendors 2.2 · 22-Dec-2026</div>
 </div>
 </main>
 <div class="toast" id="toast"></div>
@@ -349,7 +381,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
 function nowStr(){var d=new Date();return today()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 function dmy(s){if(!s)return '';var p=String(s).split('-');return p.length===3?p[2]+'-'+MON[+p[1]-1]+'-'+p[0]:s;}
-function idDate(s){var p=String(s||today()).split('-');return p[0].slice(2)+MON[+p[1]-1]+p[2];}
+function idDate(s){var p=String(s||today()).split('-');return p[2]+MON[+p[1]-1]+p[0];}
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show');},2400);}
 function vendorById(id){for(var i=0;i<db.vendors.length;i++)if(db.vendors[i].id===id)return db.vendors[i];return null;}
 function entryById(id){for(var i=0;i<db.entries.length;i++)if(db.entries[i].id===id)return db.entries[i];return null;}
@@ -828,6 +860,78 @@ $('bkCsv').addEventListener('click',function(){var rows=[['Date','ID','Vendor','
     if(e.type==='bill')e.items.forEach(function(i){rows.push([e.date,e.id,v.name,v.cat,v.phone,'Bill',e.billNo,i.name,i.qty,i.rate,i.amount,'','','',e.note]);});
     else rows.push([e.date,e.id,v.name,v.cat,v.phone,'Payment','','','','',e.amount,e.mode,e.ref,e.billId,e.note]);});
   download('mb-vendors-'+today()+'.csv','\ufeff'+toCsv(rows),'text/csv');});
+
+/* ===== 2.2: Bore Log-style lists (top-right add buttons, ← Back) and step-by-step bill & payment entry ===== */
+(function(){
+Object.assign(TE,{"Vendor":"సరఫరాదారు","Items":"వస్తువులు","Review":"సమీక్ష","Payment":"చెల్లింపు","Step":"దశ","of":"లో","Next ▶":"తర్వాత ▶","◀ Back":"◀ వెనుకకు","One page":"ఒకే పేజీ","Steps":"దశలు","Cancel":"రద్దు","Total":"మొత్తం","💾 Save bill":"💾 బిల్ సేవ్","💾 Update bill":"💾 బిల్ అప్‌డేట్","💾 Save payment":"💾 చెల్లింపు సేవ్","💾 Update payment":"💾 చెల్లింపు అప్‌డేట్","Bills":"బిల్లులు","Payments":"చెల్లింపులు","+ New bill":"+ కొత్త బిల్","+ Add payment":"+ చెల్లింపు జోడించు","+ Add vendor":"+ సరఫరాదారు జోడించు","⤓ Refresh":"⤓ రిఫ్రెష్","← Back to vendors":"← సరఫరాదారులకు వెనుకకు","← Back to bills":"← బిల్లులకు వెనుకకు","← Back to payments":"← చెల్లింపులకు వెనుకకు","⋯ Filters & totals":"⋯ ఫిల్టర్లు & మొత్తాలు","⋯ Filter by day":"⋯ రోజు వారీగా ఫిల్టర్","Search name, phone, village or ID":"పేరు, ఫోన్, గ్రామం లేదా ID వెతకండి","🕳 From the Bore Log – not billed yet":"🕳 బోర్ లాగ్ నుండి – ఇంకా బిల్ చేయలేదు","Vendors 2.2 · 22-Dec-2026":"Vendors 2.2 · 22-Dec-2026"});
+var LIST={b:'bhist',p:'phist',v:'vlist'};
+TAB.b='bhist';TAB.p='phist';
+/* sections always open their list page */
+$('secrow').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;ev.stopImmediatePropagation();go(b.getAttribute('data-sec'),LIST[b.getAttribute('data-sec')]);},true);
+$('hvAdd').addEventListener('click',function(){resetVendorForm();VRET=null;go('v','vadd');});
+$('hbNew').addEventListener('click',function(){newBill('');go('b','bentry');});
+$('hpNew').addEventListener('click',function(){newPay('');go('p','pentry');});
+$('hbRef').addEventListener('click',function(){blLoad();});
+$('vaBack').addEventListener('click',function(){$('vaCancel').click();});
+$('bkB').addEventListener('click',function(){go('b','bhist');});
+$('bkP').addEventListener('click',function(){go('p','phist');});
+function fold(btn,body){$(btn).addEventListener('click',function(){var o=$(body).classList.toggle('hidden');$(btn).setAttribute('aria-expanded',o?'false':'true');});}
+fold('vFold','vFBody');fold('bhFold','bhFBody');fold('phFold','phFBody');
+/* a Bore Log item fills the bill and opens it */
+var bf=blFill;blFill=function(){bf.apply(this,arguments);POS.bentry=0;SEEN.bentry={};go('b','bentry');};
+/* auto-download not-billed Bore Log items the first time Bills opens */
+var BLAUTO=false;
+
+/* ---- step-by-step entry ---- */
+var CFG={
+  bentry:{bar:'bsBar',steps:'bSteps',info:'bsInfo',tot:'bsTot',mode:'bsMode',prev:'bsPrev',next:'bsNext',save:'bSave',back:'b',
+    S:[{t:'Vendor',i:'👷'},{t:'Items',i:'📦'},{t:'Review',i:'🧾'}],
+    bad:function(){var b={};if(!vendorById(BV))b[0]=1;if(!items.some(function(it){return String(it.name).trim()&&num(it.qty)>0;}))b[1]=1;return b;},
+    total:function(){return billTotal();},
+    saveTxt:function(){return BEDIT?'💾 Update bill':'💾 Save bill';}},
+  pentry:{bar:'psBar',steps:'pSteps',info:'psInfo',tot:'psTot',mode:'psMode',prev:'psPrev',next:'psNext',save:'pSave',back:'p',
+    S:[{t:'Vendor',i:'👷'},{t:'Payment',i:'💰'},{t:'Review',i:'🧾'}],
+    bad:function(){var b={};if(!vendorById(PV))b[0]=1;if(!(num($('pAmt').value)>0))b[1]=1;return b;},
+    total:function(){return num($('pAmt').value);},
+    saveTxt:function(){return PEDIT?'💾 Update payment':'💾 Save payment';}}};
+var POS={bentry:0,pentry:0},SEEN={bentry:{},pentry:{}};
+function mode(){return lsGet('mb_ven_layout')||'steps';}
+function cards(v){return Array.prototype.slice.call(document.querySelectorAll('#view-'+v+' > section.card'));}
+function cur(){return SEC==='set'?'set':TAB[SEC];}
+function draw(v){var c=CFG[v];if(!c)return;var on=mode()==='steps',L=POS[v],V=$('view-'+v);V.classList.toggle('stepmode',on);
+  $(c.steps).classList.toggle('hidden',!on);$(c.bar).classList.toggle('hidden',!on||cur()!==v);
+  $(c.mode).textContent=on?'📜 '+T('One page'):'🪜 '+T('Steps');
+  $(c.info).textContent=on?T('Step')+' '+(L+1)+' '+T('of')+' '+c.S.length+' · '+T(c.S[L].t):'';
+  $(c.tot).textContent=T('Total')+' '+rs(c.total());
+  cards(v).forEach(function(el,k){el.classList.toggle('lsoff',on&&k!==L);});
+  var b=c.bad();SEEN[v][L]=1;
+  $(c.steps).innerHTML=c.S.map(function(S,i){return '<button type="button" data-st="'+i+'" class="'+(i===L?'on ':'')+(SEEN[v][i]&&i!==L?'done ':'')+(b[i]&&(SEEN[v][i]||i<L)?'bad':'')+'"><b>'+S.i+'</b>'+esc(T(S.t))+'</button>';}).join('');
+  $(c.prev).textContent=L===0?'✕ '+T('Cancel'):T('◀ Back');
+  $(c.next).textContent=L===c.S.length-1?T(c.saveTxt()):T('Next ▶');}
+function step(v,i){POS[v]=Math.max(0,Math.min(CFG[v].S.length-1,i));draw(v);window.scrollTo(0,0);}
+Object.keys(CFG).forEach(function(v){var c=CFG[v];
+  $(c.steps).addEventListener('click',function(e){var b=e.target.closest('[data-st]');if(b)step(v,+b.getAttribute('data-st'));});
+  $(c.prev).addEventListener('click',function(){if(POS[v]===0)go(c.back,LIST[c.back]);else step(v,POS[v]-1);});
+  $(c.next).addEventListener('click',function(){if(POS[v]===c.S.length-1)$(c.save).click();else step(v,POS[v]+1);});
+  $(c.mode).addEventListener('click',function(){lsSet('mb_ven_layout',mode()==='steps'?'page':'steps');draw(v);window.scrollTo(0,0);});
+  /* a save that stops on a missing box opens that step */
+  $(c.save).addEventListener('click',function(){if(mode()!=='steps'||cur()!==v)return;var b=c.bad(),k=Object.keys(b).map(Number).sort()[0];
+    if(k!=null&&!isNaN(k)){c.S.forEach(function(S,i){SEEN[v][i]=1;});step(v,k);}},true);
+  /* keep the running total up to date */
+  $('view-'+v).addEventListener('input',function(){try{$(c.tot).textContent=T('Total')+' '+rs(c.total());}catch(e){}});});
+var g0=go;go=function(sec,tab){var before=cur();
+  g0.apply(this,arguments);var now=cur();
+  if(CFG[now]&&before!==now){POS[now]=0;SEEN[now]={};}
+  Object.keys(CFG).forEach(function(v){try{draw(v);}catch(e){}});
+  if(now==='bhist'&&BLC.length)try{blShow();}catch(e){}
+  if(now==='bhist'&&!BLAUTO&&S.mailUrl&&navigator.onLine!==false){BLAUTO=true;try{blLoad();}catch(e){}}};
+/* after saving a bill or payment, return to its list */
+var mb0=mailBill;mailBill=function(e,act){var r=mb0.apply(this,arguments);if(act!=='del'&&cur()==='bentry')setTimeout(function(){go('b','bhist');},0);return r;};
+var mp0=mailPay;mailPay=function(e,act){var r=mp0.apply(this,arguments);if(act!=='del'&&cur()==='pentry')setTimeout(function(){go('p','phist');},0);return r;};
+var al=applyLang;applyLang=function(){al.apply(this,arguments);Object.keys(CFG).forEach(function(v){try{draw(v);}catch(e){}});};
+window.VSTEP={step:step,pos:POS,draw:draw,cfg:CFG,go:function(a,b){go(a,b);}};
+Object.keys(CFG).forEach(function(v){draw(v);});
+})();
 
 /* ---------------- Render ---------------- */
 function renderAll(){var cur=SEC==='set'?'set':TAB[SEC];
