@@ -143,6 +143,10 @@ nav .tabrow{display:none!important}
 .stepmode{padding-block-end:80px}
 .stepmode > section.card.lsoff{display:none}
 #view-bentry.stepmode #bSave,#view-pentry.stepmode #pSave{display:none}
+.rtab{width:100%;border-collapse:collapse;font-size:14px}.rtab th{background:var(--g);color:#fff;padding:7px 6px;text-align:start;font-size:13px}.rtab td{padding:7px 6px;border-block-end:1px solid var(--bd);vertical-align:top}.rtab .r{text-align:end;white-space:nowrap}.rtab tr[data-rv]{cursor:pointer}.rtab small{color:var(--mu)}
+.rtab .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px}
+.rseg{flex-wrap:wrap}.rseg button{flex:1 1 30%}#rTiles .rt small{display:block;font-size:11px;color:var(--mu)}
+#secrow button{font-size:14px;padding-inline:4px}
 </style>
 </head>
 <body>
@@ -155,6 +159,7 @@ nav .tabrow{display:none!important}
     <button data-sec="v" type="button">👷 <span data-t="Vendors">Vendors</span></button>
     <button data-sec="b" type="button">🧾 <span data-t="Bills">Bills</span></button>
     <button data-sec="p" type="button">💰 <span data-t="Payments">Payments</span></button>
+    <button data-sec="r" type="button">📊 <span data-t="Reports">Reports</span></button>
   </div>
   <div class="tabrow" id="tabrow"></div>
 </nav>
@@ -233,7 +238,7 @@ nav .tabrow{display:none!important}
 
 <!-- ============ BILL HISTORY ============ -->
 <div id="view-bhist" class="hidden">
-  <div class="bhead"><h2 data-t="Bills">Bills</h2><span><button class="btn alt" id="hbRef" type="button" data-t="⤓ Refresh">⤓ Refresh</button><button class="btn" id="hbNew" type="button" data-t="+ New bill">+ New bill</button></span></div>
+  <div class="bhead"><h2 data-t="Bills">Bills</h2><span><button class="btn alt" id="hbRep" type="button">📊</button><button class="btn alt" id="hbRef" type="button" data-t="⤓ Refresh">⤓ Refresh</button><button class="btn" id="hbNew" type="button" data-t="+ New bill">+ New bill</button></span></div>
   <section class="card">
     <h2 data-t="🕳 From the Bore Log – not billed yet">🕳 From the Bore Log – not billed yet</h2>
     <div class="hint" data-t="Diesel the company paid for and casing pipes loaded from a vendor, saved in the Bore Log app. Tap one to fill a bill – it is then marked as billed.">Diesel the company paid for and casing pipes loaded from a vendor, saved in the Bore Log app. Tap one to fill a bill – it is then marked as billed.</div>
@@ -290,7 +295,7 @@ nav .tabrow{display:none!important}
 
 <!-- ============ PAYMENT HISTORY ============ -->
 <div id="view-phist" class="hidden">
-  <div class="bhead"><h2 data-t="Payments">Payments</h2><span><button class="btn" id="hpNew" type="button" data-t="+ Add payment">+ Add payment</button></span></div>
+  <div class="bhead"><h2 data-t="Payments">Payments</h2><span><button class="btn alt" id="hpRep" type="button" data-t="📊 Reports">📊 Reports</button><button class="btn" id="hpNew" type="button" data-t="+ Add payment">+ Add payment</button></span></div>
   <section class="card">
     <h2 data-t="Payments made (this phone)">Payments made (this phone)</h2>
     <div class="f">
@@ -301,6 +306,24 @@ nav .tabrow{display:none!important}
     <div class="hint" id="phSum"></div>
     <div id="phList"></div>
   </section>
+</div>
+
+<!-- ============ REPORTS ============ -->
+<div id="view-rep" class="hidden">
+  <div class="bhead"><h2 data-t="Reports">Reports</h2></div>
+  <section class="card">
+    <div class="seg rseg" id="rSeg"></div>
+    <div class="row hidden" id="rCus"><div class="f"><label data-t="From">From</label><input id="rFrom" type="date"></div><div class="f"><label data-t="To">To</label><input id="rTo" type="date"></div></div>
+    <div class="f"><label data-t="Supplies">Supplies</label><select id="rCat"></select></div>
+    <div class="hint" id="rPer" style="font-weight:700"></div>
+    <div class="rtiles" id="rTiles"></div>
+  </section>
+  <section class="card"><h2 data-t="By vendor">By vendor</h2><div id="rVen"></div><div class="hint" data-t="Tap a vendor to open it.">Tap a vendor to open it.</div></section>
+  <section class="card"><h2 data-t="By supplies">By supplies</h2><div id="rCatT"></div></section>
+  <section class="card"><h2 data-t="By item">By item</h2><div id="rItem"></div></section>
+  <section class="card"><h2 data-t="By month">By month</h2><div id="rMon"></div></section>
+  <section class="card"><h2 data-t="Payments by mode">Payments by mode</h2><div id="rMode"></div></section>
+  <div class="btns"><button class="btn wa" id="rPdf" type="button" data-t="📄 Share report (PDF)">📄 Share report (PDF)</button><button class="btn alt" id="rCsv" type="button" data-t="⤓ Export report (CSV)">⤓ Export report (CSV)</button></div>
 </div>
 
 <!-- ============ SETTINGS ============ -->
@@ -340,7 +363,7 @@ nav .tabrow{display:none!important}
     <input type="file" id="bkFile" accept=".json,application/json" class="hidden">
     <div class="hint" data-t="Everything is saved on this phone. The Google Sheet and the emails keep a full copy.">Everything is saved on this phone. The Google Sheet and the emails keep a full copy.</div>
   </section>
-  <div class="hint" style="text-align:center" id="appVer">Vendors 2.2 · 22-Dec-2026</div>
+  <div class="hint" style="text-align:center" id="appVer">Vendors 2.3 · 22-Dec-2026</div>
 </div>
 </main>
 <div class="toast" id="toast"></div>
@@ -568,9 +591,9 @@ async function sharePdf(pdf,name){
 function stmtName(v){return 'Vendor-Statement_'+v.id+'_'+String(v.name).replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+'_'+dmy(today())+'.pdf';}
 
 /* ---------------- Navigation ---------------- */
-var SEC='v',TAB={v:'vlist',b:'bentry',p:'pentry'};
-var TABS={v:[['vlist','Vendors'],['vadd','+ Add vendor']],b:[['bentry','Entry'],['bhist','History']],p:[['pentry','Entry'],['phist','History']]};
-var VIEWS=['vlist','vadd','bentry','bhist','pentry','phist','set'];
+var SEC='v',TAB={v:'vlist',b:'bentry',p:'pentry',r:'rep'};
+var TABS={r:[['rep','Reports']],v:[['vlist','Vendors'],['vadd','+ Add vendor']],b:[['bentry','Entry'],['bhist','History']],p:[['pentry','Entry'],['phist','History']]};
+var VIEWS=['vlist','vadd','bentry','bhist','pentry','phist','rep','set'];
 function go(sec,tab){SEC=sec;if(tab)TAB[sec]=tab;var cur=sec==='set'?'set':TAB[sec];
   VIEWS.forEach(function(v){$('view-'+v).classList.toggle('hidden',v!==cur);});
   document.querySelectorAll('#secrow button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-sec')===sec);});
@@ -864,7 +887,7 @@ $('bkCsv').addEventListener('click',function(){var rows=[['Date','ID','Vendor','
 /* ===== 2.2: Bore Log-style lists (top-right add buttons, ← Back) and step-by-step bill & payment entry ===== */
 (function(){
 Object.assign(TE,{"Vendor":"సరఫరాదారు","Items":"వస్తువులు","Review":"సమీక్ష","Payment":"చెల్లింపు","Step":"దశ","of":"లో","Next ▶":"తర్వాత ▶","◀ Back":"◀ వెనుకకు","One page":"ఒకే పేజీ","Steps":"దశలు","Cancel":"రద్దు","Total":"మొత్తం","💾 Save bill":"💾 బిల్ సేవ్","💾 Update bill":"💾 బిల్ అప్‌డేట్","💾 Save payment":"💾 చెల్లింపు సేవ్","💾 Update payment":"💾 చెల్లింపు అప్‌డేట్","Bills":"బిల్లులు","Payments":"చెల్లింపులు","+ New bill":"+ కొత్త బిల్","+ Add payment":"+ చెల్లింపు జోడించు","+ Add vendor":"+ సరఫరాదారు జోడించు","⤓ Refresh":"⤓ రిఫ్రెష్","← Back to vendors":"← సరఫరాదారులకు వెనుకకు","← Back to bills":"← బిల్లులకు వెనుకకు","← Back to payments":"← చెల్లింపులకు వెనుకకు","⋯ Filters & totals":"⋯ ఫిల్టర్లు & మొత్తాలు","⋯ Filter by day":"⋯ రోజు వారీగా ఫిల్టర్","Search name, phone, village or ID":"పేరు, ఫోన్, గ్రామం లేదా ID వెతకండి","🕳 From the Bore Log – not billed yet":"🕳 బోర్ లాగ్ నుండి – ఇంకా బిల్ చేయలేదు","Vendors 2.2 · 22-Dec-2026":"Vendors 2.2 · 22-Dec-2026"});
-var LIST={b:'bhist',p:'phist',v:'vlist'};
+var LIST={b:'bhist',p:'phist',v:'vlist',r:'rep'};
 TAB.b='bhist';TAB.p='phist';
 /* sections always open their list page */
 $('secrow').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;ev.stopImmediatePropagation();go(b.getAttribute('data-sec'),LIST[b.getAttribute('data-sec')]);},true);
@@ -931,6 +954,67 @@ var mp0=mailPay;mailPay=function(e,act){var r=mp0.apply(this,arguments);if(act!=
 var al=applyLang;applyLang=function(){al.apply(this,arguments);Object.keys(CFG).forEach(function(v){try{draw(v);}catch(e){}});};
 window.VSTEP={step:step,pos:POS,draw:draw,cfg:CFG,go:function(a,b){go(a,b);}};
 Object.keys(CFG).forEach(function(v){draw(v);});
+})();
+
+/* ===== 2.3: 📊 Reports (period, supplies, vendors, items, payment modes; PDF + CSV) ===== */
+(function(){
+Object.assign(TE,{"Reports":"నివేదికలు","This month":"ఈ నెల","Last month":"గత నెల","This year":"ఈ సంవత్సరం","All time":"మొత్తం","Custom":"ఎంపిక","From":"నుండి","To":"వరకు","Billed":"బిల్ అయినది","Paid":"చెల్లించినది","Settled":"సెటిల్","Pending now":"ఇప్పుడు బాకీ","(all time)":"(మొత్తం)","By month":"నెల వారీగా","By supplies":"సరఫరా రకం వారీగా","By vendor":"సరఫరాదారు వారీగా","By item":"వస్తువు వారీగా","Payments by mode":"చెల్లింపు విధానం వారీగా","Month":"నెల","Item":"వస్తువు","Qty":"పరిమాణం","Avg rate":"సగటు రేటు","Amount":"మొత్తం","Count":"సంఖ్య","Mode":"విధానం","📄 Share report (PDF)":"📄 నివేదిక పంచుకోండి (PDF)","⤓ Export report (CSV)":"⤓ నివేదిక ఎగుమతి (CSV)","Nothing in this period.":"ఈ కాలంలో ఏమీ లేదు.","VENDOR REPORT":"సరఫరాదారుల నివేదిక","Period":"కాలం","Tap a vendor to open it.":"సరఫరాదారును తెరవడానికి నొక్కండి.","Supplies":"సరఫరాలు","All supplies":"అన్ని సరఫరాలు"});
+var RP='m',MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function ym(d){return String(d||'').slice(0,7);}
+function monTxt(k){var p=k.split('-');return MN[+p[1]-1]+' '+p[0];}
+function range(){var t=today(),y=+t.slice(0,4),m=+t.slice(5,7);
+  if(RP==='m')return [t.slice(0,7)+'-01',t];
+  if(RP==='l'){var ly=m===1?y-1:y,lm=m===1?12:m-1,k=ly+'-'+String(lm).padStart(2,'0');return [k+'-01',k+'-'+String(new Date(ly,lm,0).getDate()).padStart(2,'0')];}
+  if(RP==='y')return [y+'-01-01',t];
+  if(RP==='c'){var a=$('rFrom').value||'0000-01-01',b=$('rTo').value||'9999-12-31';return a<=b?[a,b]:[b,a];}
+  return ['0000-01-01','9999-12-31'];}
+function itemCat(name,v){var o=itemLists();for(var i=0;i<CATS.length;i++)if((o[CATS[i]]||[]).indexOf(name)>=0)return CATS[i];
+  var s=String(name).toLowerCase();if(/diesel/.test(s))return 'Diesel';if(/pipe|casing/.test(s))return 'Pipes';if(/hammer/.test(s))return 'Hammers';if(/bit/.test(s))return 'Bits';return catsOf(v)[0];}
+function calc(){var r=range(),cf=$('rCat').value,A=r[0],B=r[1];
+  var R={bills:0,nb:0,paid:0,np:0,setl:0,mon:{},cat:{},ven:{},item:{},mode:{},rows:[]};
+  db.entries.forEach(function(e){if(e.date<A||e.date>B)return;var v=vendorById(e.vendorId)||{id:e.vendorId,name:'?',cat:''};
+    if(cf&&catsOf(v).indexOf(cf)<0)return;
+    var M=R.mon[ym(e.date)]=R.mon[ym(e.date)]||{b:0,p:0},V=R.ven[v.id]=R.ven[v.id]||{v:v,b:0,p:0,nb:0};
+    if(e.type==='bill'){R.bills+=e.total;R.nb++;M.b+=e.total;V.b+=e.total;V.nb++;
+      e.items.forEach(function(i){var c=itemCat(i.name,v);if(cf&&c!==cf&&catsOf(v).length>1)return;var C=R.cat[c]=R.cat[c]||{a:0,n:0};C.a+=i.amount;C.n++;
+        var I=R.item[i.name]=R.item[i.name]||{q:0,a:0,c:c};I.q+=i.qty;I.a+=i.amount;R.rows.push([e.date,e.id,v.name,c,'Bill',i.name,i.qty,i.rate,i.amount,'']);});}
+    else{var md=e.settle?'Settle-up':(e.mode||'Cash'),O=R.mode[md]=R.mode[md]||{a:0,n:0};O.a+=e.amount;O.n++;
+      if(e.settle)R.setl+=e.amount;else{R.paid+=e.amount;R.np++;M.p+=e.amount;V.p+=e.amount;}
+      R.rows.push([e.date,e.id,v.name,catT(v.cat),e.settle?'Settle-up':'Payment','',' ','',e.amount,md]);}});
+  R.due=0;db.vendors.forEach(function(v){if(cf&&catsOf(v).indexOf(cf)<0)return;var s=stats(v.id);R.due+=s.due;if(R.ven[v.id])R.ven[v.id].due=s.due;else if(Math.abs(s.due)>0.004&&RP==='a')R.ven[v.id]={v:v,b:0,p:0,nb:0,due:s.due};});
+  return R;}
+function sortK(o,f){return Object.keys(o).sort(function(a,b){return f(o[b])-f(o[a]);});}
+function row(cells,attr,col){return '<tr'+(attr||'')+'>'+cells.map(function(c,i){return '<td'+(i?' class="r"':'')+(col&&i===cells.length-1?' style="color:'+col+'"':'')+'>'+c+'</td>';}).join('')+'</tr>';}
+function tbl(h,rows){return rows.length?'<table class="rtab"><tr>'+h.map(function(x,i){return '<th'+(i?' class="r"':'')+'>'+esc(T(x))+'</th>';}).join('')+'</tr>'+rows.join('')+'</table>':'<div class="empty">'+esc(T('Nothing in this period.'))+'</div>';}
+function q(n){return String(Math.round(n*100)/100);}
+function render(){var R=calc(),r=range();
+  $('rSeg').innerHTML=[['m','This month'],['l','Last month'],['y','This year'],['a','All time'],['c','Custom']].map(function(x){return '<button type="button" data-v="'+x[0]+'" class="'+(RP===x[0]?'on':'')+'">'+esc(T(x[1]))+'</button>';}).join('');
+  $('rCus').classList.toggle('hidden',RP!=='c');
+  $('rPer').textContent=RP==='a'?T('All time'):dmy(r[0])+' – '+dmy(r[1]>today()?today():r[1]);
+  $('rTiles').innerHTML=[[T('Billed'),rs(R.bills),R.nb+' '+T('bill(s)')],[T('Paid'),rs(R.paid),R.np+' '+T('payment(s)')+(R.setl?' · '+T('Settled')+' '+rs(R.setl):'')],[T('Pending now'),rs(Math.abs(R.due)),T('(all time)'),R.due>0.004]]
+    .map(function(t){return '<div class="rt'+(t[3]?' red':'')+'"><b>'+t[1]+'</b><span>'+esc(t[0])+'</span><small>'+esc(t[2])+'</small></div>';}).join('');
+  $('rMon').innerHTML=tbl(['Month','Billed','Paid'],Object.keys(R.mon).sort().reverse().map(function(k){return row([esc(monTxt(k)),rs(R.mon[k].b),rs(R.mon[k].p)]);}));
+  $('rCatT').innerHTML=tbl(['Supplies','Count','Billed'],sortK(R.cat,function(x){return x.a;}).map(function(k){return row(['<span class="dot" style="background:'+(CATCOL[k]||'#888')+'"></span>'+esc(T(k)),R.cat[k].n,rs(R.cat[k].a)]);}));
+  $('rVen').innerHTML=tbl(['Vendor','Billed','Paid','Pending now'],sortK(R.ven,function(x){return x.b;}).map(function(k){var x=R.ven[k];return row(['<b>'+esc(x.v.name)+'</b><br><small>'+esc(catT(x.v.cat))+'</small>',rs(x.b),rs(x.p),rs(Math.abs(x.due||0))+(x.due<-0.004?' '+esc(T('Advance')):'')],' data-rv="'+esc(k)+'"',x.due>0.004?'var(--bad)':'#2E7D32');}));
+  $('rItem').innerHTML=tbl(['Item','Qty','Avg rate','Amount'],sortK(R.item,function(x){return x.a;}).map(function(k){var x=R.item[k];return row([esc(k)+'<br><small>'+esc(T(x.c))+'</small>',q(x.q),x.q?rs(x.a/x.q):'-',rs(x.a)]);}));
+  $('rMode').innerHTML=tbl(['Mode','Count','Amount'],sortK(R.mode,function(x){return x.a;}).map(function(k){return row([esc(T(k)),R.mode[k].n,rs(R.mode[k].a)]);}));
+  return R;}
+$('rSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;RP=b.getAttribute('data-v');if(RP==='c'&&!$('rFrom').value){$('rFrom').value=today().slice(0,8)+'01';$('rTo').value=today();}render();});
+['rFrom','rTo','rCat'].forEach(function(id){$(id).addEventListener('change',render);});
+$('rVen').addEventListener('click',function(e){var t=e.target.closest('[data-rv]');if(!t)return;VSEL=t.getAttribute('data-rv');go('v','vlist');});
+function fillCat(){var c=$('rCat').value;$('rCat').innerHTML='<option value="">'+esc(T('All supplies'))+'</option>'+CATS.map(function(x){return '<option value="'+x+'">'+esc(T(x))+'</option>';}).join('');$('rCat').value=c;}
+$('rPdf').addEventListener('click',function(){var R=calc(),cf=$('rCat').value,d=new Doc(T('VENDOR REPORT'),T('Period')+': '+$('rPer').textContent+(cf?' · '+T(cf):''));
+  d.tiles([[T('Billed'),rs(R.bills)],[T('Paid'),rs(R.paid)],[T('Pending now'),rs(Math.abs(R.due)),R.due>0.004]]);
+  d.h2(T('By vendor'));d.table([{h:T('Vendor'),b:1},{h:T('Billed'),w:200,al:'r'},{h:T('Paid'),w:200,al:'r'},{h:T('Pending now'),w:220,al:'r',color:1}],sortK(R.ven,function(x){return x.b;}).map(function(k){var x=R.ven[k];return {cells:[x.v.name,rs(x.b),rs(x.p),rs(x.due||0)],color:x.due>0.004?'#B3261E':'#2E7D32'};}),['',rs(R.bills),rs(R.paid),rs(R.due)]);
+  d.h2(T('By supplies'));d.table([{h:T('Supplies')},{h:T('Count'),w:160,al:'r'},{h:T('Billed'),w:240,al:'r'}],sortK(R.cat,function(x){return x.a;}).map(function(k){return {cells:[T(k),String(R.cat[k].n),rs(R.cat[k].a)]};}));
+  d.h2(T('By item'));d.table([{h:T('Item')},{h:T('Qty'),w:150,al:'r'},{h:T('Avg rate'),w:190,al:'r'},{h:T('Amount'),w:220,al:'r'}],sortK(R.item,function(x){return x.a;}).map(function(k){var x=R.item[k];return {cells:[k,q(x.q),x.q?rs(x.a/x.q):'-',rs(x.a)]};}));
+  d.h2(T('By month'));d.table([{h:T('Month')},{h:T('Billed'),w:240,al:'r'},{h:T('Paid'),w:240,al:'r'}],Object.keys(R.mon).sort().reverse().map(function(k){return {cells:[monTxt(k),rs(R.mon[k].b),rs(R.mon[k].p)]};}));
+  d.h2(T('Payments by mode'));d.table([{h:T('Mode')},{h:T('Count'),w:160,al:'r'},{h:T('Amount'),w:240,al:'r'}],sortK(R.mode,function(x){return x.a;}).map(function(k){return {cells:[T(k),String(R.mode[k].n),rs(R.mode[k].a)]};}));
+  sharePdf(d.finish(),'Vendor-Report_'+$('rPer').textContent.replace(/[^A-Za-z0-9]+/g,'-')+'.pdf');});
+$('rCsv').addEventListener('click',function(){var R=calc();download('mb-vendor-report-'+today()+'.csv','\ufeff'+toCsv([['Date','ID','Vendor','Supplies','Type','Item','Qty','Rate','Amount','Paid as']].concat(R.rows.sort(function(a,b){return a[0]<b[0]?1:-1;}))),'text/csv');});
+$('hbRep').addEventListener('click',function(){go('r','rep');});$('hpRep').addEventListener('click',function(){go('r','rep');});
+var ra=renderAll;renderAll=function(){ra.apply(this,arguments);if(SEC==='r'){fillCat();render();}};
+window.VREP={calc:calc,render:render,set:function(p){RP=p;}};
 })();
 
 /* ---------------- Render ---------------- */
