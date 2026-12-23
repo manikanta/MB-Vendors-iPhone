@@ -159,6 +159,7 @@ nav .tabrow{display:none!important}
     <button data-sec="v" type="button">👷 <span data-t="Vendors">Vendors</span></button>
     <button data-sec="b" type="button">🧾 <span data-t="Bills">Bills</span></button>
     <button data-sec="p" type="button">💰 <span data-t="Payments">Payments</span></button>
+    <button data-sec="t" type="button">🔨 <span data-t="Tools">Tools</span></button>
     <button data-sec="r" type="button">📊 <span data-t="Reports">Reports</span></button>
   </div>
   <div class="tabrow" id="tabrow"></div>
@@ -327,6 +328,28 @@ nav .tabrow{display:none!important}
 </div>
 
 <!-- ============ SETTINGS ============ -->
+<!-- ============ HAMMERS & BITS (2.4) ============ -->
+<div id="view-tools" class="hidden">
+  <div class="bhead"><h2 data-t="Hammers & bits">Hammers &amp; bits</h2><span><button class="btn alt" id="tlRef" type="button">⟳</button><button class="btn" id="tlOpen" type="button" data-t="+ Opening stock">+ Opening stock</button></span></div>
+  <div class="hint" id="tlMsg"></div>
+  <div class="rtiles" id="tlTiles"></div>
+  <section class="card hidden" id="tlForm">
+    <h2 data-t="Opening stock – a hammer or bit you already have">Opening stock – a hammer or bit you already have</h2>
+    <div class="f"><label data-t="Hammer or bit">Hammer or bit</label><div class="seg" id="toKind"></div></div>
+    <div class="row"><div class="f"><label data-t="ID (painted on the tool)">ID (painted on the tool)</label><input id="toId" autocomplete="off" autocapitalize="characters"></div>
+      <div class="f"><label data-t="Size">Size</label><input id="toSize" list="tlSizes" autocomplete="off"></div></div>
+    <div class="row"><div class="f"><label data-t="Price ₹ (what it cost)">Price ₹ (what it cost)</label><input id="toPrice" type="number" inputmode="decimal" step="any"></div>
+      <div class="f"><label data-t="Estimated life (ft)">Estimated life (ft)</label><input id="toLife" type="number" inputmode="numeric" step="any"></div></div>
+    <div class="row"><div class="f"><label data-t="Feet already done">Feet already done</label><input id="toFb" type="number" inputmode="numeric" step="any"></div>
+      <div class="f"><label data-t="Bought on">Bought on</label><input id="toDate" type="date"></div></div>
+    <div class="f"><label data-t="Where is it now">Where is it now</label><div class="seg" id="toWhere"></div></div>
+    <div class="hint" id="toErr" style="color:var(--bad);font-weight:700"></div>
+    <div class="btns"><button class="btn alt" id="toCancel" type="button" data-t="Cancel">Cancel</button><button class="btn" id="toSave" type="button" data-t="Save">Save</button></div>
+  </section>
+  <div id="tlList"></div>
+  <div class="hint" data-t="Hammers and bits get their ID when you save the vendor bill (Bills → item from Hammers or Bits). The Bore Log app shows the tools on the trucks and adds the feet drilled. Rate per foot = price ÷ estimated life; used more than the life → price ÷ feet used; retired early → price ÷ feet used.">Hammers and bits get their ID when you save the vendor bill (Bills → item from Hammers or Bits). The Bore Log app shows the tools on the trucks and adds the feet drilled. Rate per foot = price ÷ estimated life; used more than the life → price ÷ feet used; retired early → price ÷ feet used.</div>
+  <datalist id="tlSizes"></datalist>
+</div>
 <div id="view-set" class="hidden">
   <section class="card">
     <h2 data-t="Automatic email">Automatic email</h2>
@@ -363,7 +386,7 @@ nav .tabrow{display:none!important}
     <input type="file" id="bkFile" accept=".json,application/json" class="hidden">
     <div class="hint" data-t="Everything is saved on this phone. The Google Sheet and the emails keep a full copy.">Everything is saved on this phone. The Google Sheet and the emails keep a full copy.</div>
   </section>
-  <div class="hint" style="text-align:center" id="appVer">Vendors 2.3 · 22-Dec-2026</div>
+  <div class="hint" style="text-align:center" id="appVer">Vendors 2.4 · 23-Dec-2026</div>
 </div>
 </main>
 <div class="toast" id="toast"></div>
@@ -728,7 +751,7 @@ function itemOpts(cur){var o=itemLists(),v=vendorById(BV),mine=v?catsOf(v).filte
   return h+'<option value="__other"'+(cur==='__other'?' selected':'')+'>'+esc(T('✎ Other – type new item'))+'</option>';}
 function drawItems(){var all=allItems();$('bItems').innerHTML=items.map(function(it,i){var a=num(it.qty)*num(it.rate),oth=it.other||(it.name&&all.indexOf(it.name)<0);it.other=!!oth;
   return '<div class="it"><select data-i="'+i+'" data-f="pick">'+itemOpts(oth?'__other':it.name)+'</select><input data-i="'+i+'" data-f="qty" type="number" inputmode="decimal" step="any" value="'+esc(it.qty)+'" placeholder="0"><input data-i="'+i+'" data-f="rate" type="number" inputmode="decimal" step="any" value="'+esc(it.rate)+'" placeholder="0"><button class="rm" type="button" data-rm="'+i+'" aria-label="Remove">✕</button>'
-   +(oth?'<input class="othin" data-i="'+i+'" data-f="name" value="'+esc(it.name)+'" placeholder="'+esc(T('Type item name'))+'" autocomplete="off">':'')+'<div class="itamt" id="ia'+i+'">'+(a?rs(a):'')+'</div></div>';}).join('');}
+   +(oth?'<input class="othin" data-i="'+i+'" data-f="name" value="'+esc(it.name)+'" placeholder="'+esc(T('Type item name'))+'" autocomplete="off">':'')+'<div class="itamt" id="ia'+i+'">'+(a?rs(a):'')+'</div>'+(window.VTX?window.VTX(it,i):'')+'</div>';}).join('');}
 $('bItems').addEventListener('change',function(ev){if(ev.target.getAttribute('data-f')!=='pick')return;var i=+ev.target.getAttribute('data-i'),it=items[i],v=ev.target.value;
   if(v==='__other'){it.other=true;it.name='';drawItems();var o=$('bItems').querySelector('input.othin[data-i="'+i+'"]');if(o)o.focus();}
   else{it.other=false;it.name=v;if(v&&!String(it.rate).trim()){var r=lastRate(v);if(r!=='')it.rate=String(r);}drawItems();bBal();var q=$('bItems').querySelector('input[data-f="qty"][data-i="'+i+'"]');if(v&&q&&!String(it.qty).trim())q.focus();}});
@@ -1015,6 +1038,131 @@ $('rCsv').addEventListener('click',function(){var R=calc();download('mb-vendor-r
 $('hbRep').addEventListener('click',function(){go('r','rep');});$('hpRep').addEventListener('click',function(){go('r','rep');});
 var ra=renderAll;renderAll=function(){ra.apply(this,arguments);if(SEC==='r'){fillCat();render();}};
 window.VREP={calc:calc,render:render,set:function(p){RP=p;}};
+})();
+
+/* ===== 2.4: Hammers & bits – bought here (ID + price + life + truck), moved / retired here; Bore Log only views them ===== */
+(function(){
+Object.assign(TE,{"Tools":"టూల్స్","Hammers & bits":"హామర్లు & బిట్లు","+ Opening stock":"+ ఓపెనింగ్ స్టాక్","Hammer":"హామర్","Bit":"బిట్","Size":"సైజు","Estimated life (ft)":"అంచనా జీవితం (అడుగులు)","Load into":"ఎక్కడ లోడ్","Rig truck":"రిగ్ లారీ","Support truck":"సపోర్ట్ లారీ","Spare":"స్పేర్","Retired":"తీసివేసినవి","Retire":"తీసివేయి",
+"Worn out":"అరిగిపోయింది","Damaged":"పాడైంది","Lost":"పోయింది","Why retire?":"ఎందుకు తీసివేస్తున్నారు?","Cancel":"రద్దు","Save":"సేవ్","Price ₹ (what it cost)":"ధర ₹","Feet already done":"ఇప్పటికే చేసిన అడుగులు","Bought on":"కొన్న తేదీ","Where is it now":"ఇప్పుడు ఎక్కడ ఉంది","ID (painted on the tool)":"ID (టూల్‌పై రాసినది)",
+"Opening stock – a hammer or bit you already have":"ఓపెనింగ్ స్టాక్ – ఇప్పటికే ఉన్న హామర్ లేదా బిట్","Hammer or bit":"హామర్ లేదా బిట్","New IDs are made when you save":"సేవ్ చేసినప్పుడు కొత్త IDలు వస్తాయి","IDs":"IDలు","used":"వాడినది","ft":"అడుగులు","₹/ft":"₹/అడుగు","Average ₹/ft":"సగటు ₹/అడుగు",
+"over life – rate lowered":"జీవితం దాటింది – రేటు తగ్గింది","retired early – rate raised":"ముందే తీసేశారు – రేటు పెరిగింది","waiting to send":"పంపడానికి వేచి ఉంది","Loaded from Google Sheet":"గూగుల్ షీట్ నుండి వచ్చింది","No hammers or bits yet – save a vendor bill with a hammer or bit item, or add opening stock.":"ఇంకా హామర్లు/బిట్లు లేవు – హామర్/బిట్ ఐటమ్‌తో బిల్ సేవ్ చేయండి లేదా ఓపెనింగ్ స్టాక్ చేర్చండి.",
+"This ID already exists":"ఈ ID ఇప్పటికే ఉంది","Enter the ID":"ID ఇవ్వండి","Choose hammer or bit":"హామర్ లేదా బిట్ ఎంచుకోండి","Moved":"మార్చారు","Hammers and bits get their ID when you save the vendor bill (Bills → item from Hammers or Bits). The Bore Log app shows the tools on the trucks and adds the feet drilled. Rate per foot = price ÷ estimated life; used more than the life → price ÷ feet used; retired early → price ÷ feet used.":"వెండర్ బిల్ సేవ్ చేసినప్పుడు హామర్లు, బిట్లకు ID వస్తుంది (బిల్లులు → హామర్లు లేదా బిట్ల ఐటమ్). బోర్ లాగ్ యాప్ లారీలపై ఉన్న టూల్స్ చూపి, డ్రిల్ చేసిన అడుగులు కలుపుతుంది. అడుగుకు రేటు = ధర ÷ అంచనా జీవితం; ఎక్కువ వాడితే / ముందే తీసేస్తే → ధర ÷ వాడిన అడుగులు.",
+"Fewer pieces than tools already made – retire the extra ones in 🔨 Tools.":"ఇప్పటికే చేసిన టూల్స్ కంటే తక్కువ – అదనపువి 🔨 టూల్స్‌లో తీసివేయండి.","Tools made":"చేసిన టూల్స్","on":"పై"});
+var TKEY='mb_vendor_tools',FKEY='mb_vendor_toolft',QK='mb_vendor_toolq',TLAT='mb_vendor_toolat';
+var TCOLS=['Tool Entry ID','Date','Time','Kind','Tool ID','Size','Action','Condition','Reason','Vendor','Amount','Bill No','Done By','Note','Saved At','Phone','Estimated Life ft','Truck','Feet Before'];
+var WHERE=['Rig truck','Support truck','Spare'],SIZES=['6.5 inch','8 inch','10 inch'];
+var DEFLIFE={Hammer:20000,Bit:3000};
+function tl(){return jget(TKEY,[]);}function setTl(L){lsSet(TKEY,JSON.stringify(L));}
+function tq(){return jget(QK,[]);}function setTq(L){lsSet(QK,JSON.stringify(L));}
+function ftMap(){return jget(FKEY,{});}
+function U(x){return String(x||'').trim().toUpperCase();}
+function hm(){var d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function kt(t){return String(t.date||'')+' '+String(t.time||'00:00')+' '+t.id;}
+function rowOf(t){return [t.id,t.date,t.time,t.kind,t.tid,t.size||'',t.act,t.cond||'',t.why||'',t.ven||'',t.amt===''||t.amt==null?'':t.amt,t.bill||'',t.by||'',t.note||'',t.savedAt||'',t.dev||'',t.life===''||t.life==null?'':t.life,t.truck||'',t.fb===''||t.fb==null?'':t.fb];}
+function fromRow(o){var n=function(v){return v===''||v==null?'':num(v);};return {id:o['Tool Entry ID'],date:String(o['Date']||'').slice(0,10),time:o['Time']||'',kind:o['Kind']||'',tid:U(o['Tool ID']),size:o['Size']||'',act:o['Action']||'',cond:o['Condition']||'',why:o['Reason']||'',ven:o['Vendor']||'',amt:n(o['Amount']),bill:o['Bill No']||'',by:o['Done By']||'',note:o['Note']||'',savedAt:o['Saved At']||'',dev:o['Phone']||'',life:n(o['Estimated Life ft']),truck:o['Truck']||'',fb:n(o['Feet Before'])};}
+function objs(csv){return parseCsv(csv||'').map(function(r){var o={};Object.keys(r).forEach(function(k){o[String(k).trim()]=r[k];});return o;});}
+/* ---- state of every tool ---- */
+function state(){var m={};tl().slice().sort(function(a,b){return kt(a)<kt(b)?-1:1;}).forEach(function(t){if(!t.tid)return;var k=t.kind+'|'+U(t.tid),o=m[k]||(m[k]={kind:t.kind,tid:U(t.tid),size:'',price:0,life:0,fb:0,ven:'',bill:'',bought:'',where:'Spare',retired:false,why:''});
+  if(t.size)o.size=t.size;if(num(t.amt)>0&&/^(new|opening)/i.test(t.cond||'')){o.price=num(t.amt);o.ven=t.ven||o.ven;o.bill=t.bill||o.bill;o.bought=t.date;}if(num(t.life)>0)o.life=num(t.life);if(num(t.fb)>0)o.fb=num(t.fb);
+  o.retired=t.act!=='Loaded'&&(/retire/i.test(t.cond||'')||/scrap|worn|damag|lost|retire/i.test(t.why||''));o.why=o.retired?t.why:'';o.where=o.retired?'Retired':t.act==='Loaded'?(t.truck||'Rig truck'):'Spare';});
+  var F=ftMap();Object.keys(m).forEach(function(k){var o=m[k];o.life=o.life||DEFLIFE[o.kind]||3000;o.used=(F[k]||0)+o.fb;var den=o.retired?(o.used>0?o.used:o.life):Math.max(o.life,o.used);o.rate=o.price>0?o.price/den:0;o.den=den;
+    o.adj=o.price>0?(o.used>o.life&&!o.retired?'over':o.retired&&o.used>0&&o.used<o.life?'early':''):'';});return m;}
+function nextTid(kind,extra){var p=kind==='Hammer'?'H':'B',mx=0;tl().forEach(function(t){var x=new RegExp('^'+p+'-?(\\d+)$','i').exec(U(t.tid));if(x)mx=Math.max(mx,+x[1]);});
+  Object.keys(ftMap()).forEach(function(k){var x=new RegExp('^'+kind+'\\|'+p+'-?(\\d+)$','i').exec(k);if(x)mx=Math.max(mx,+x[1]);});var n=mx+1+(extra||0);return p+'-'+(n<10?'0'+n:n);}
+function entryId(date,extra){var pre='TV-'+idDate(date)+'-',mx=0;tl().forEach(function(t){if(String(t.id).indexOf(pre)===0)mx=Math.max(mx,parseInt(String(t.id).slice(pre.length),10)||0);});return pre+(mx+1+(extra||0));}
+function dev(){return 'Vendors '+(window.AndroidPrinter?'Android':'iPhone');}
+/* save rows locally + send to the Google Sheet ("Hammers & Bits" tab, same as the Bore Log app) */
+function addRows(rows){var L=tl(),ids={};rows.forEach(function(r){ids[r.id]=1;});L=L.filter(function(t){return !ids[t.id];}).concat(rows);setTl(L);var q=tq().filter(function(t){return !ids[t.id];}).concat(rows);setTq(q);sendTools();}
+var SENDING=false;
+async function sendTools(){var q=tq();if(SENDING||!q.length||!S.mailUrl||navigator.onLine===false)return;SENDING=true;
+  try{var j=await post({key:S.mailKey||'',type:'borelogsync',tools:toCsv([TCOLS].concat(q.map(rowOf)))});if(j&&j.ok){var sent={};q.forEach(function(t){sent[t.id]=1;});setTq(tq().filter(function(t){return !sent[t.id];}));}}
+  catch(e){}SENDING=false;if(SEC==='t')renderTools();}
+/* bring the tools and the bore log feet from the Google Sheet */
+var LOADING=false;
+async function loadTools(manual){if(LOADING||!S.mailUrl||!S.mailKey||navigator.onLine===false){if(manual)toast(T('No internet. Will send when online.'));return;}LOADING=true;if($('tlMsg'))$('tlMsg').textContent='…';
+  try{var j=await post({key:S.mailKey,type:'borelogexport'});if(!j||!j.ok)throw new Error((j&&j.error)||'Update the Google script first.');
+    var rows=objs(j.tools).map(fromRow).filter(function(t){return t.id;}),q=tq(),qi={},si={};q.forEach(function(t){qi[t.id]=1;});rows.forEach(function(t){si[t.id]=1;});
+    setTl(rows.filter(function(t){return !qi[t.id];}).concat(q).concat(tl().filter(function(t){return !si[t.id]&&!qi[t.id];})));   /* tools are never deleted – keep what this phone made even if the Sheet copy is older */
+    var F={},add=function(kind,id,ft){id=U(id);ft=num(ft);if(!id||!(ft>0))return;var k=kind+'|'+id;F[k]=(F[k]||0)+ft;};
+    objs(j.logs).forEach(function(l){var sp=/^yes/i.test(l['Support Casing']||'');add('Hammer',l['Drilling Hammer ID'],l['Drilling Depth ft']);add('Bit',l['Drilling Bit ID'],l['Drilling Depth ft']);add('Hammer',l['Casing Hammer ID'],l['Casing Depth ft']);add('Bit',l['Casing Bit ID'],l['Casing Depth ft']);
+      if(sp){add('Hammer',l['Support Hammer ID'],l['Support Casing ft']);add('Bit',l['Support Bit ID'],l['Support Casing ft']);}});
+    lsSet(FKEY,JSON.stringify(F));lsSet(TLAT,nowStr());}
+  catch(e){if($('tlMsg'))$('tlMsg').textContent=String((e&&e.message)||e);LOADING=false;return;}
+  LOADING=false;sendTools();if(SEC==='t')renderTools();else if(SEC==='b'&&TAB.b==='bentry')drawItems();}
+/* ---- bill lines for hammers and bits ---- */
+function toolKind(name){var n=String(name||''),o=itemLists();if(/repair|grind|service|oil/i.test(n))return '';if((o.Hammers||[]).indexOf(n)>=0||/hammer/i.test(n))return 'Hammer';if((o.Bits||[]).indexOf(n)>=0||/\bbits?\b/i.test(n))return 'Bit';return '';}
+function sizeOf(name){var m=/(\d+(?:\.\d+)?)\s*(?:"|”|inch|in\b|'')/i.exec(String(name||''));return m?m[1]+' inch':'';}
+function lastLife(name,kind){var best=0;tl().forEach(function(t){if(num(t.life)>0&&t.kind===kind)best=num(t.life);});return best||DEFLIFE[kind];}
+function lineTools(billId,k){var m={};tl().forEach(function(t){if(t.bill===billId&&/^new/i.test(t.cond||'')&&String(t.note||'').indexOf('#'+(k+1)+' ')>=0)m[U(t.tid)]=t;});return Object.keys(m).sort().map(function(x){return m[x];});}
+window.VTX=function(it,i){var kind=toolKind(it.name);if(!kind)return '';if(Date.now()-LASTL>120000){LASTL=Date.now();setTimeout(function(){loadTools(false);},50);}if(!it.tsz)it.tsz=sizeOf(it.name);if(!it.life)it.life=String(lastLife(it.name,kind));if(!it.into)it.into='Rig truck';
+  var sz=SIZES.slice();tl().forEach(function(t){if(t.size&&sz.indexOf(t.size)<0)sz.push(t.size);});if(it.tsz&&sz.indexOf(it.tsz)<0)sz.push(it.tsz);
+  var made=it.tids&&it.tids.length?it.tids:[];
+  return '<div class="tlx" style="grid-column:1/-1;background:var(--y);border:1px solid #E0C26A;border-radius:10px;padding:8px;margin-block:2px 8px">'
+   +'<div style="font-weight:700;font-size:13px">'+(kind==='Hammer'?'🔨 ':'⚙ ')+esc(T(kind))+' · '+esc(T(made.length?'Tools made':'New IDs are made when you save'))+(made.length?': '+esc(made.join(', ')):'')+'</div>'
+   +'<div class="f" style="margin:6px 0"><label>'+esc(T('Size'))+'</label><div class="seg">'+sz.map(function(z){return '<button type="button" data-ti="'+i+'" data-tf="tsz" data-v="'+esc(z)+'" class="'+(it.tsz===z?'on':'')+'">'+esc(T(z))+'</button>';}).join('')+'</div></div>'
+   +'<div class="f" style="margin:6px 0"><label>'+esc(T('Estimated life (ft)'))+'</label><input data-ti="'+i+'" data-tf="life" type="number" inputmode="numeric" step="any" value="'+esc(it.life)+'"></div>'
+   +(made.length?'':'<div class="f" style="margin:6px 0"><label>'+esc(T('Load into'))+'</label><div class="seg">'+WHERE.map(function(w){return '<button type="button" data-ti="'+i+'" data-tf="into" data-v="'+w+'" class="'+(it.into===w?'on':'')+'">'+esc(T(w))+'</button>';}).join('')+'</div></div>')
+   +'</div>';};
+$('bItems').addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('button[data-tf]');if(!b)return;var it=items[+b.getAttribute('data-ti')];if(!it)return;it[b.getAttribute('data-tf')]=b.getAttribute('data-v');drawItems();});
+$('bItems').addEventListener('input',function(ev){var f=ev.target.getAttribute&&ev.target.getAttribute('data-tf');if(f!=='life')return;var it=items[+ev.target.getAttribute('data-ti')];if(it)it.life=ev.target.value;});
+/* when a bill with hammers / bits is saved: make the tools (one ID per piece) */
+function attach(e){if(!e||e.type!=='bill')return;var form=items.filter(function(it){return String(it.name).trim()&&num(it.qty)>0;});if(form.length!==e.items.length)return;
+  var v=vendorById(e.vendorId)||{},rows=[],nH=0,nB=0,nE=0,warn=false,made=[];
+  e.items.forEach(function(li,k){var fi=form[k],kind=toolKind(li.name);if(!kind)return;var have=lineTools(e.id,k),want=Math.floor(num(li.qty)),life=num(fi.life)||lastLife(li.name,kind),size=fi.tsz||sizeOf(li.name);
+    have.forEach(function(t){var c=Object.assign({},t,{amt:li.rate,life:life,size:size,ven:v.name||t.ven,date:e.date,savedAt:nowStr()});rows.push(c);});
+    if(want<have.length)warn=true;
+    for(var n=have.length;n<want;n++){var tid=nextTid(kind,kind==='Hammer'?nH++:nB++),into=fi.into||'Rig truck';
+      rows.push({id:entryId(e.date,nE++),date:e.date,time:hm(),kind:kind,tid:tid,size:size,act:into==='Spare'?'Removed':'Loaded',cond:'New',why:into==='Spare'?'Kept as spare':'',ven:v.name||'',amt:li.rate,bill:e.id,by:'Vendors app',
+        note:'Bought · '+e.id+' #'+(k+1)+' '+(e.billNo?'· vendor bill '+e.billNo:''),savedAt:nowStr(),dev:dev(),life:life,truck:into==='Spare'?'':into,fb:''});made.push(tid);}
+    li.tsz=size;li.life=life;});
+  if(rows.length){addRows(rows);persist();}
+  if(made.length)setTimeout(function(){toast('🔨 '+T('Tools made')+': '+made.join(', '));},1600);
+  if(warn)setTimeout(function(){toast(T('Fewer pieces than tools already made – retire the extra ones in 🔨 Tools.'));},3200);}
+var mb0=mailBill;mailBill=function(e,act){try{if(act!=='del')attach(e);}catch(x){}return mb0.apply(this,arguments);};
+/* editing a bill: show the IDs already made for each line */
+var lb0=loadBill;loadBill=function(e){lb0.apply(this,arguments);try{items.forEach(function(it,k){var L=lineTools(e.id,k);if(L.length){it.tids=L.map(function(t){return t.tid;});it.tsz=L[0].size;it.life=String(L[0].life||'');}});drawItems();}catch(x){}};
+/* ---- 🔨 Tools screen ---- */
+var RET='',OK='',OW='Rig truck';
+function card(o){var pc=Math.round(o.used/o.life*100),col=pc>=100?'#B3261E':pc>=90?'#C26A00':'#2E7D32';
+  return '<div class="hcard" style="border-inline-start-color:'+(o.where==='Retired'?'#888':o.where==='Spare'?'#B26A00':'#2E7D32')+'"><div class="hrow"><b>'+(o.kind==='Hammer'?'🔨 ':'⚙ ')+esc(o.tid)+(o.size?' · '+esc(T(o.size)):'')+'</b><span class="amt">'+(o.price?rs(o.price):'')+'</span></div>'
+   +'<div class="hmeta">'+esc(T(o.kind))+(o.ven?' · '+esc(o.ven):'')+(o.bought?' · '+esc(dmy(o.bought)):'')+(o.why?' · '+esc(T(o.why)):'')+'<br><span style="color:'+col+';font-weight:700">'+inr(o.used)+' / '+inr(o.life)+' '+esc(T('ft'))+' · '+pc+'% '+esc(T('used'))+'</span>'
+   +(o.price?' · <b'+(o.adj?' style="color:'+(o.adj==='over'?'#C26A00':'#B3261E')+'"':'')+'>'+rs(Math.round(o.rate*100)/100)+' '+esc(T('₹/ft').replace('₹',''))+'</b>'+(o.adj?' <small>('+esc(T(o.adj==='over'?'over life – rate lowered':'retired early – rate raised'))+')</small>':''):'')+'</div>'
+   +(o.where==='Retired'?'':'<div class="hacts"><span class="sp">'+WHERE.filter(function(w){return w!==o.where;}).map(function(w){return '<button class="btn sm alt" type="button" data-tm="'+esc(o.kind+'|'+o.tid)+'" data-w="'+w+'">→ '+esc(T(w))+'</button>';}).join('')
+     +'<button class="btn sm del" type="button" data-tr="'+esc(o.kind+'|'+o.tid)+'">'+esc(T('Retire'))+'</button></span></div>'
+     +(RET===o.kind+'|'+o.tid?'<div class="settle"><b>'+esc(T('Why retire?'))+'</b><div class="seg" style="margin-top:6px">'+['Worn out','Damaged','Lost'].map(function(w){return '<button type="button" data-trw="'+w+'">'+esc(T(w))+'</button>';}).join('')+'<button type="button" data-trw="">'+esc(T('Cancel'))+'</button></div></div>':''))+'</div>';}
+function renderTools(){var m=state(),A=Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return a.tid<b.tid?-1:1;}),q=tq().length,at=lsGet(TLAT);
+  $('tlMsg').textContent=(at?T('Loaded from Google Sheet')+': '+at:'')+(q?' · ⏳ '+q+' '+T('waiting to send'):'');
+  var avg=function(kind){var p=0,d=0;A.forEach(function(o){if(o.kind===kind&&o.price>0){p+=o.price;d+=o.den;}});return d?rs(Math.round(p/d*100)/100):'–';};
+  var cnt=function(w){return A.filter(function(o){return o.where===w;}).length;};
+  $('tlTiles').innerHTML=[[T('Rig truck'),cnt('Rig truck')],[T('Support truck'),cnt('Support truck')],[T('Spare'),cnt('Spare')],['🔨 '+T('Average ₹/ft'),avg('Hammer')],['⚙ '+T('Average ₹/ft'),avg('Bit')],[T('Retired'),cnt('Retired')]]
+    .map(function(t){return '<div class="rt"><b>'+t[1]+'</b><span>'+esc(t[0])+'</span></div>';}).join('');
+  $('tlList').innerHTML=A.length?['Rig truck','Support truck','Spare','Retired'].map(function(w){var L=A.filter(function(o){return o.where===w;});if(!L.length)return '';
+      var h='<div class="hdate">'+(w==='Spare'?'📦 ':w==='Retired'?'🗄 ':'🚚 ')+esc(T(w))+' ('+L.length+')</div>'+L.map(card).join('');return w==='Retired'?'<details class="fold"><summary>'+esc(T(w))+' ('+L.length+')</summary>'+L.map(card).join('')+'</details>':h;}).join('')
+    :'<div class="empty">'+esc(T('No hammers or bits yet – save a vendor bill with a hammer or bit item, or add opening stock.'))+'</div>';
+  var sz=SIZES.slice();A.forEach(function(o){if(o.size&&sz.indexOf(o.size)<0)sz.push(o.size);});$('tlSizes').innerHTML=sz.map(function(z){return '<option value="'+esc(z)+'">';}).join('');
+  drawSeg('toKind',['Hammer','Bit'],OK);drawSeg('toWhere',WHERE,OW);}
+function move(key,w,why){var o=state()[key];if(!o)return;var d=today();
+  addRows([{id:entryId(d),date:d,time:hm(),kind:o.kind,tid:o.tid,size:o.size,act:w==='Retired'||w==='Spare'?'Removed':'Loaded',cond:w==='Retired'?'Retired':'Moved',why:w==='Retired'?why:w==='Spare'?'Kept as spare':'',ven:'',amt:'',bill:'',by:'Vendors app',note:w==='Retired'?'Retired':'Moved to '+w,savedAt:nowStr(),dev:dev(),life:'',truck:w==='Retired'||w==='Spare'?'':w,fb:''}]);
+  toast(o.tid+' → '+T(w==='Retired'?'Retired':w));RET='';renderTools();}
+$('tlList').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-tm')){move(b.getAttribute('data-tm'),b.getAttribute('data-w'));return;}
+  if(b.hasAttribute('data-tr')){RET=RET===b.getAttribute('data-tr')?'':b.getAttribute('data-tr');renderTools();return;}
+  if(b.hasAttribute('data-trw')){var w=b.getAttribute('data-trw');if(!w){RET='';renderTools();return;}move(RET,'Retired',w);}});
+$('tlRef').addEventListener('click',function(){loadTools(true);});
+$('tlOpen').addEventListener('click',function(){OK='';OW='Rig truck';['toId','toSize','toPrice','toLife','toFb'].forEach(function(i){$(i).value='';});$('toDate').value=today();$('toErr').textContent='';$('tlForm').classList.remove('hidden');renderTools();});
+$('toCancel').addEventListener('click',function(){$('tlForm').classList.add('hidden');});
+$('toKind').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;OK=b.getAttribute('data-v');if(!$('toId').value)$('toId').value=nextTid(OK);if(!$('toLife').value)$('toLife').value=DEFLIFE[OK];renderTools();});
+$('toWhere').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;OW=b.getAttribute('data-v');renderTools();});
+$('toSave').addEventListener('click',function(){var id=U($('toId').value),e=[];if(!OK)e.push(T('Choose hammer or bit'));if(!id)e.push(T('Enter the ID'));if(id&&state()[OK+'|'+id])e.push(T('This ID already exists'));
+  if(e.length){$('toErr').textContent='⚠ '+e.join(' · ');return;}var d=$('toDate').value||today();
+  addRows([{id:entryId(d),date:d,time:hm(),kind:OK,tid:id,size:$('toSize').value.trim(),act:OW==='Spare'?'Removed':'Loaded',cond:'Opening stock',why:OW==='Spare'?'Kept as spare':'',ven:'',amt:$('toPrice').value===''?'':num($('toPrice').value),bill:'',by:'Vendors app',note:'Opening stock',savedAt:nowStr(),dev:dev(),
+    life:$('toLife').value===''?'':num($('toLife').value),truck:OW==='Spare'?'':OW,fb:$('toFb').value===''?'':num($('toFb').value)}]);
+  $('tlForm').classList.add('hidden');toast(T('Saved')+' '+id);renderTools();});
+/* section wiring */
+VIEWS.push('tools');TABS.t=[['tools','Hammers & bits']];TAB.t='tools';
+var LASTL=0;var ra=renderAll;renderAll=function(){ra.apply(this,arguments);if(SEC==='t'){renderTools();if(Date.now()-LASTL>120000){LASTL=Date.now();loadTools(false);}}};
+window.addEventListener('online',function(){setTimeout(sendTools,2000);});setTimeout(sendTools,3000);
+window.VTOOL={state:state,loadTools:loadTools,attach:attach,tl:tl,tq:tq,nextTid:nextTid,move:move,render:renderTools,send:sendTools};
 })();
 
 /* ---------------- Render ---------------- */
