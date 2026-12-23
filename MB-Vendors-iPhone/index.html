@@ -337,7 +337,8 @@ nav .tabrow{display:none!important}
     <h2 data-t="Opening stock – a hammer or bit you already have">Opening stock – a hammer or bit you already have</h2>
     <div class="f"><label data-t="Hammer or bit">Hammer or bit</label><div class="seg" id="toKind"></div></div>
     <div class="row"><div class="f"><label data-t="ID (painted on the tool)">ID (painted on the tool)</label><input id="toId" autocomplete="off" autocapitalize="characters"></div>
-      <div class="f"><label data-t="Size">Size</label><input id="toSize" list="tlSizes" autocomplete="off"></div></div>
+      <div class="f" id="toSizeW"><label data-t="Bit size">Bit size</label><select id="toSize"></select></div></div>
+    <div class="f"><label data-t="Company / make">Company / make</label><input id="toMake" list="tlMakes" autocomplete="off"></div>
     <div class="row"><div class="f"><label data-t="Price ₹ (what it cost)">Price ₹ (what it cost)</label><input id="toPrice" type="number" inputmode="decimal" step="any"></div>
       <div class="f"><label data-t="Estimated life (ft)">Estimated life (ft)</label><input id="toLife" type="number" inputmode="numeric" step="any"></div></div>
     <div class="row"><div class="f"><label data-t="Feet already done">Feet already done</label><input id="toFb" type="number" inputmode="numeric" step="any"></div>
@@ -348,9 +349,15 @@ nav .tabrow{display:none!important}
   </section>
   <div id="tlList"></div>
   <div class="hint" data-t="Hammers and bits get their ID when you save the vendor bill (Bills → item from Hammers or Bits). The Bore Log app shows the tools on the trucks and adds the feet drilled. Rate per foot = price ÷ estimated life; used more than the life → price ÷ feet used; retired early → price ÷ feet used.">Hammers and bits get their ID when you save the vendor bill (Bills → item from Hammers or Bits). The Bore Log app shows the tools on the trucks and adds the feet drilled. Rate per foot = price ÷ estimated life; used more than the life → price ÷ feet used; retired early → price ÷ feet used.</div>
-  <datalist id="tlSizes"></datalist>
+  <datalist id="tlSizes"></datalist><datalist id="tlMakes"></datalist>
 </div>
 <div id="view-set" class="hidden">
+  <section class="card">
+    <h2 data-t="Hammers & bits">Hammers &amp; bits</h2>
+    <div class="f"><label data-t="Bit sizes (separate with commas)">Bit sizes (separate with commas)</label><input id="sBitSizes" autocomplete="off"></div>
+    <button class="btn alt" id="sBitSave" type="button" data-t="Save bit sizes">Save bit sizes</button>
+    <div class="hint" data-t="These sizes are the choices for a bit on a vendor bill and in opening stock. Hammers have no size – only the company (make).">These sizes are the choices for a bit on a vendor bill and in opening stock. Hammers have no size – only the company (make).</div>
+  </section>
   <section class="card">
     <h2 data-t="Automatic email">Automatic email</h2>
     <div class="hint" data-t="Every vendor, bill and payment you save, change or delete is emailed to the company Gmail with a CSV, and kept in the Google Sheet (Vendors, Vendor Bills, Vendor Payments tabs). No internet? It waits and sends when you are back online.">Every vendor, bill and payment you save, change or delete is emailed to the company Gmail with a CSV, and kept in the Google Sheet (Vendors, Vendor Bills, Vendor Payments tabs). No internet? It waits and sends when you are back online.</div>
@@ -386,7 +393,7 @@ nav .tabrow{display:none!important}
     <input type="file" id="bkFile" accept=".json,application/json" class="hidden">
     <div class="hint" data-t="Everything is saved on this phone. The Google Sheet and the emails keep a full copy.">Everything is saved on this phone. The Google Sheet and the emails keep a full copy.</div>
   </section>
-  <div class="hint" style="text-align:center" id="appVer">Vendors 2.4 · 23-Dec-2026</div>
+  <div class="hint" style="text-align:center" id="appVer">Vendors 2.5 · 23-Dec-2026 b</div>
 </div>
 </main>
 <div class="toast" id="toast"></div>
@@ -777,21 +784,22 @@ function pipeItem(size){var d=String(size||'').replace(/[^0-9.]/g,''),L=itemList
 async function blLoad(){var m=$('blMsg');$('blList').innerHTML='';if(!S.mailUrl){m.textContent=T('Add the email link in Settings first.');return;}if(navigator.onLine===false){m.textContent=T('No internet. Try again when online.');return;}
   m.textContent=T('Downloading…');
   try{var j=await post({key:S.mailKey||'',type:'vendorfromlog'});if(!j||!j.ok)throw new Error((j&&j.error)||T('Update the Google script first.'));
-    var G={},add=function(k,o){if(!G[k])G[k]={kind:o.kind,ven:o.ven,bill:o.bill,date:o.date,item:o.item,qty:0,amt:0,ids:[]};var g=G[k];g.qty+=o.qty;g.amt+=o.amt;g.ids.push(o.id);if(o.date&&o.date<g.date)g.date=o.date;};
+    /* one Bore Log diesel bill / casing load (same Group ID) = ONE vendor bill to review, with one line per item (tanks of the same diesel are added up, each pipe size is its own line) */
+    var G={},add=function(k,o){if(!G[k])G[k]={kind:o.kind,ven:o.ven,bill:o.bill,date:o.date,lines:{},order:[],qty:0,amt:0,ids:[]};var g=G[k],L=g.lines[o.item]||(g.order.push(o.item),g.lines[o.item]={qty:0,amt:0});L.qty+=o.qty;L.amt+=o.amt;g.qty+=o.qty;g.amt+=o.amt;g.ids.push(o.id);if(o.date&&o.date<g.date)g.date=o.date;if(!g.bill&&o.bill)g.bill=o.bill;};
     parseCsv(j.fills||'').forEach(function(r){var id=r['Fill ID'];if(!id||/^cust/i.test(r['Paid By']||''))return;var ven=String(r['Vendor']||'').trim(),bill=String(r['Bill No']||'').trim(),l=num(r['Litres']),a=num(r['Amount'])||l*num(r['Rate']);
-      add('F|'+ven.toLowerCase()+'|'+(bill||id),{kind:'Diesel',ven:ven,bill:bill,date:String(r['Date']||'').slice(0,10),item:(itemLists().Diesel||[])[0]||'Diesel (litres)',qty:l,amt:a,id:id});});
+      add('F|'+ven.toLowerCase()+'|'+(bill||r['Group ID']||id),{kind:'Diesel',ven:ven,bill:bill,date:String(r['Date']||'').slice(0,10),item:(itemLists().Diesel||[])[0]||'Diesel (litres)',qty:l,amt:a,id:id});});
     parseCsv(j.loads||'').forEach(function(r){var id=r['Load ID'];if(!id||!/^vendor/i.test(r['Loaded From']||''))return;var ven=String(r['Vendor']||'').trim(),bill=String(r['Bill No']||'').trim();
-      add('C|'+ven.toLowerCase()+'|'+(bill||id)+'|'+(r['Pipe Size']||''),{kind:'Pipes',ven:ven,bill:bill,date:String(r['Date']||'').slice(0,10),item:pipeItem(r['Pipe Size']),qty:num(r['Pipes']),amt:num(r['Amount'])||num(r['Pipes'])*num(r['Rate per Pipe']),id:id});});
-    BLC=Object.keys(G).map(function(k){return G[k];}).sort(function(a,b){return a.date<b.date?1:-1;});blShow();}
+      add('C|'+ven.toLowerCase()+'|'+(bill||r['Group ID']||id),{kind:'Pipes',ven:ven,bill:bill,date:String(r['Date']||'').slice(0,10),item:pipeItem(r['Pipe Size']),qty:num(r['Pipes']),amt:num(r['Amount'])||num(r['Pipes'])*num(r['Rate per Pipe']),id:id});});
+    BLC=Object.keys(G).map(function(k){var g=G[k];g.items=g.order.map(function(n){var L=g.lines[n];return {name:n,qty:Math.round(L.qty*100)/100,amt:L.amt};});g.item=g.items.map(function(x){return x.name+' × '+x.qty;}).join(' + ');return g;}).sort(function(a,b){return a.date<b.date?1:-1;});blShow();}
   catch(e){m.textContent=T('Not loaded:')+' '+((e&&e.message)||e);}}
 function blShow(){var used=usedSrc(),L=BLC.filter(function(g){return !g.ids.every(function(id){return used[id];});});
   $('blMsg').textContent=BLC.length?L.length+' '+T('not billed yet')+' · '+(BLC.length-L.length)+' '+T('already billed'):T('Nothing from the Bore Log yet.');
   $('blList').innerHTML=L.map(function(g){var i=BLC.indexOf(g),v=vByName(g.ven),rate=g.amt&&g.qty?Math.round(g.amt/g.qty*100)/100:'';
-    return '<div class="blc"><b>'+(g.kind==='Diesel'?'⛽ ':'🧱 ')+esc(g.item)+' · '+g.qty+'</b>'+(g.amt?' · '+rs(g.amt):'')+'<br><small>'+esc(dmy(g.date))+(g.bill?' · 🧾 '+esc(g.bill):'')+' · '+esc(g.ids.join(', '))+'</small><br>'
+    return '<div class="blc"><b>'+(g.kind==='Diesel'?'⛽ ':'🧱 ')+esc(g.item)+'</b>'+(g.amt?' · '+rs(g.amt):'')+'<br><small>'+esc(dmy(g.date))+(g.bill?' · 🧾 '+esc(g.bill):'')+' · '+esc(g.ids.join(', '))+'</small><br>'
       +(v?'<span>👷 '+esc(v.name)+'</span> <button class="btn sm" type="button" data-blf="'+i+'">'+esc(T('Fill bill →'))+'</button>'
          :'<span class="due">⚠ '+esc(g.ven?T('Vendor not found:')+' '+g.ven:T('No vendor name in the Bore Log'))+'</span> <button class="btn sm alt" type="button" data-blv="'+i+'">'+esc(T('+ Add vendor'))+'</button>'+(db.vendors.length?' <button class="btn sm alt" type="button" data-blp="'+i+'">'+esc(T('Pick vendor & fill'))+'</button>':''))+'</div>';}).join('');}
 $('blLoad').addEventListener('click',blLoad);
-function blFill(g,vid){newBill(vid);items=[{name:g.item,qty:String(g.qty),rate:g.amt&&g.qty?String(Math.round(g.amt/g.qty*100)/100):''}];$('bNo').value=g.bill||'';$('bDate').value=g.date||today();$('bNote').value=T('From Bore Log')+': '+g.ids.join(', ');BSRC=g.ids.join(', ');renderBEntry();window.scrollTo(0,0);toast(T('Check the rate and tap Save bill'));}
+function blFill(g,vid){newBill(vid);items=(g.items||[{name:g.item,qty:g.qty,amt:g.amt}]).map(function(x){return {name:x.name,qty:String(x.qty),rate:x.amt&&x.qty?String(Math.round(x.amt/x.qty*100)/100):''};});$('bNo').value=g.bill||'';$('bDate').value=g.date||today();$('bNote').value=T('From Bore Log')+': '+g.ids.join(', ');BSRC=g.ids.join(', ');renderBEntry();window.scrollTo(0,0);toast(T('Check the rate and tap Save bill'));}
 $('blList').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var f=b.getAttribute('data-blf'),nv=b.getAttribute('data-blv'),pk=b.getAttribute('data-blp');
   if(f!=null){var g=BLC[+f];blFill(g,vByName(g.ven).id);}
   else if(pk!=null){blFill(BLC[+pk],'');}
@@ -893,6 +901,21 @@ $('mRestore').addEventListener('click',async function(){if(!S.mailUrl){toast('Ad
     if(j.settings)useRemote(j.settings);
     parseCsv(j.pays).forEach(function(r){if(!r['Payment ID']||entryById(r['Payment ID']))return;db.entries.push({id:r['Payment ID'],type:'pay',vendorId:r['Vendor ID'],date:r['Date'],amount:num(r['Amount']),mode:r['Mode']||'Cash',settle:r['Mode']==='Settle-up',ref:r['Reference No'],billId:r['For Bill'],note:r['Note'],savedAt:r['Saved At'],mailed:'Google Sheet'});np++;});
     persist();renderAll();toast('Restored '+nv+' vendors, '+nb+' bills, '+np+' payments');}catch(e){toast('Not restored: '+((e&&e.message)||e));}});
+/* all apps: quiet download from the Google Sheet – new entries added, changed ones updated when the Sheet copy is newer; entries still waiting to upload are kept */
+var PULLING=false;
+window.MBPEND=function(){return getQ().length+((window.VTOOL&&window.VTOOL.tq().length)||0);};
+window.MBSEND=function(){sendMails(false);if(window.VTOOL)window.VTOOL.send();};
+window.MBPULL=async function(){if(PULLING||!S.mailUrl||!S.mailKey||navigator.onLine===false)return;PULLING=true;var ch=0;
+  try{var j=await post({key:S.mailKey||'',type:'vendorexport'});if(!j||!j.ok)throw 0;var pend={};getQ().forEach(function(x){pend[x.id]=1;});var newer=function(a,b){return String(a||'')>String(b||'');};
+    parseCsv(j.vendors).forEach(function(r){var id=r['Vendor ID'];if(!id||pend[id])return;var x={id:id,name:r['Vendor Name'],phone:r['Phone'],cat:r['Supplies']||'Other',village:r['Village'],note:r['Note'],created:r['Added On'],savedAt:r['Saved At'],status:r['Status']==='Inactive'?'Inactive':'Active',mailed:'Google Sheet'};
+      var c=vendorById(id);if(!c){db.vendors.push(x);ch++;}else if(newer(x.savedAt,c.savedAt)){Object.assign(c,x);ch++;}});
+    var B={};parseCsv(j.bills).forEach(function(r){var id=r['Bill ID'];if(!id||pend[id])return;var b=B[id]||(B[id]={id:id,type:'bill',vendorId:r['Vendor ID'],date:r['Date'],billNo:r['Bill No'],note:r['Note'],src:r['Source IDs']||'',items:[],total:0,savedAt:r['Saved At'],mailed:'Google Sheet'});
+      var it={name:r['Item'],qty:num(r['Qty']),rate:num(r['Rate']),amount:num(r['Amount'])};b.items.push(it);b.total+=it.amount;});
+    Object.keys(B).forEach(function(id){var c=entryById(id);if(!c){db.entries.push(B[id]);ch++;}else if(newer(B[id].savedAt,c.savedAt)){db.entries[db.entries.indexOf(c)]=B[id];ch++;}});
+    parseCsv(j.pays).forEach(function(r){var id=r['Payment ID'];if(!id||pend[id])return;var x={id:id,type:'pay',vendorId:r['Vendor ID'],date:r['Date'],amount:num(r['Amount']),mode:r['Mode']||'Cash',settle:r['Mode']==='Settle-up',ref:r['Reference No'],billId:r['For Bill'],note:r['Note'],savedAt:r['Saved At'],mailed:'Google Sheet'};
+      var c=entryById(id);if(!c){db.entries.push(x);ch++;}else if(newer(x.savedAt,c.savedAt)){db.entries[db.entries.indexOf(c)]=x;ch++;}});
+    if(j.settings)useRemote(j.settings);if(ch){persist();renderAll();toast(ch+' new or changed from other phones ✓');}}catch(e){}
+  PULLING=false;try{if(window.VTOOL)window.VTOOL.loadTools(false);}catch(e){}};
 function download(name,text,type){if(window.AndroidPrinter&&typeof window.AndroidPrinter.shareFile==='function'){window.AndroidPrinter.shareFile(name,String(text).replace(/^\ufeff/,''));return;}var blob=new Blob([text],{type:type});
   try{var f=new File([blob],name,{type:type});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(function(){});return;}}catch(e){}
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
@@ -1047,10 +1070,12 @@ Object.assign(TE,{"Tools":"టూల్స్","Hammers & bits":"హామర్
 "Opening stock – a hammer or bit you already have":"ఓపెనింగ్ స్టాక్ – ఇప్పటికే ఉన్న హామర్ లేదా బిట్","Hammer or bit":"హామర్ లేదా బిట్","New IDs are made when you save":"సేవ్ చేసినప్పుడు కొత్త IDలు వస్తాయి","IDs":"IDలు","used":"వాడినది","ft":"అడుగులు","₹/ft":"₹/అడుగు","Average ₹/ft":"సగటు ₹/అడుగు",
 "over life – rate lowered":"జీవితం దాటింది – రేటు తగ్గింది","retired early – rate raised":"ముందే తీసేశారు – రేటు పెరిగింది","waiting to send":"పంపడానికి వేచి ఉంది","Loaded from Google Sheet":"గూగుల్ షీట్ నుండి వచ్చింది","No hammers or bits yet – save a vendor bill with a hammer or bit item, or add opening stock.":"ఇంకా హామర్లు/బిట్లు లేవు – హామర్/బిట్ ఐటమ్‌తో బిల్ సేవ్ చేయండి లేదా ఓపెనింగ్ స్టాక్ చేర్చండి.",
 "This ID already exists":"ఈ ID ఇప్పటికే ఉంది","Enter the ID":"ID ఇవ్వండి","Choose hammer or bit":"హామర్ లేదా బిట్ ఎంచుకోండి","Moved":"మార్చారు","Hammers and bits get their ID when you save the vendor bill (Bills → item from Hammers or Bits). The Bore Log app shows the tools on the trucks and adds the feet drilled. Rate per foot = price ÷ estimated life; used more than the life → price ÷ feet used; retired early → price ÷ feet used.":"వెండర్ బిల్ సేవ్ చేసినప్పుడు హామర్లు, బిట్లకు ID వస్తుంది (బిల్లులు → హామర్లు లేదా బిట్ల ఐటమ్). బోర్ లాగ్ యాప్ లారీలపై ఉన్న టూల్స్ చూపి, డ్రిల్ చేసిన అడుగులు కలుపుతుంది. అడుగుకు రేటు = ధర ÷ అంచనా జీవితం; ఎక్కువ వాడితే / ముందే తీసేస్తే → ధర ÷ వాడిన అడుగులు.",
-"Fewer pieces than tools already made – retire the extra ones in 🔨 Tools.":"ఇప్పటికే చేసిన టూల్స్ కంటే తక్కువ – అదనపువి 🔨 టూల్స్‌లో తీసివేయండి.","Tools made":"చేసిన టూల్స్","on":"పై"});
+"Fewer pieces than tools already made – retire the extra ones in 🔨 Tools.":"ఇప్పటికే చేసిన టూల్స్ కంటే తక్కువ – అదనపువి 🔨 టూల్స్‌లో తీసివేయండి.","Tools made":"చేసిన టూల్స్","on":"పై","Storage":"స్టోరేజ్","In storage":"స్టోరేజ్‌లో","Bit size":"బిట్ సైజు","Company / make":"కంపెనీ / మేక్","e.g. Mission, Atlas Copco":"ఉదా. Mission, Atlas Copco","Bit sizes (separate with commas)":"బిట్ సైజులు (కామాతో వేరు చేయండి)","Save bit sizes":"బిట్ సైజులు సేవ్","bit sizes":"బిట్ సైజులు","Choose the bit size":"బిట్ సైజు ఎంచుకోండి","These sizes are the choices for a bit on a vendor bill and in opening stock. Hammers have no size – only the company (make).":"వెండర్ బిల్‌లో, ఓపెనింగ్ స్టాక్‌లో బిట్‌కు ఈ సైజులు వస్తాయి. హామర్లకు సైజు లేదు – కంపెనీ (మేక్) మాత్రమే."});
 var TKEY='mb_vendor_tools',FKEY='mb_vendor_toolft',QK='mb_vendor_toolq',TLAT='mb_vendor_toolat';
-var TCOLS=['Tool Entry ID','Date','Time','Kind','Tool ID','Size','Action','Condition','Reason','Vendor','Amount','Bill No','Done By','Note','Saved At','Phone','Estimated Life ft','Truck','Feet Before'];
-var WHERE=['Rig truck','Support truck','Spare'],SIZES=['6.5 inch','8 inch','10 inch'];
+var TCOLS=['Tool Entry ID','Date','Time','Kind','Tool ID','Size','Action','Condition','Reason','Vendor','Amount','Bill No','Done By','Note','Saved At','Phone','Estimated Life ft','Truck','Feet Before','Make'];
+var WHERE=['Rig truck','Storage'],DEFSIZES='6.5 inch, 7 inch, 8 inch, 9 inch, 10 inch, 12 inch';
+function SIZES(){return String(S.bitSizes||DEFSIZES).split(',').map(function(x){x=x.trim();return /^\d+(\.\d+)?$/.test(x)?x+' inch':x;}).filter(Boolean);}
+function makes(){var m={};tl().forEach(function(t){if(t.make)m[t.make]=1;});return Object.keys(m).sort();}
 var DEFLIFE={Hammer:20000,Bit:3000};
 function tl(){return jget(TKEY,[]);}function setTl(L){lsSet(TKEY,JSON.stringify(L));}
 function tq(){return jget(QK,[]);}function setTq(L){lsSet(QK,JSON.stringify(L));}
@@ -1058,13 +1083,13 @@ function ftMap(){return jget(FKEY,{});}
 function U(x){return String(x||'').trim().toUpperCase();}
 function hm(){var d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 function kt(t){return String(t.date||'')+' '+String(t.time||'00:00')+' '+t.id;}
-function rowOf(t){return [t.id,t.date,t.time,t.kind,t.tid,t.size||'',t.act,t.cond||'',t.why||'',t.ven||'',t.amt===''||t.amt==null?'':t.amt,t.bill||'',t.by||'',t.note||'',t.savedAt||'',t.dev||'',t.life===''||t.life==null?'':t.life,t.truck||'',t.fb===''||t.fb==null?'':t.fb];}
-function fromRow(o){var n=function(v){return v===''||v==null?'':num(v);};return {id:o['Tool Entry ID'],date:String(o['Date']||'').slice(0,10),time:o['Time']||'',kind:o['Kind']||'',tid:U(o['Tool ID']),size:o['Size']||'',act:o['Action']||'',cond:o['Condition']||'',why:o['Reason']||'',ven:o['Vendor']||'',amt:n(o['Amount']),bill:o['Bill No']||'',by:o['Done By']||'',note:o['Note']||'',savedAt:o['Saved At']||'',dev:o['Phone']||'',life:n(o['Estimated Life ft']),truck:o['Truck']||'',fb:n(o['Feet Before'])};}
+function rowOf(t){return [t.id,t.date,t.time,t.kind,t.tid,t.size||'',t.act,t.cond||'',t.why||'',t.ven||'',t.amt===''||t.amt==null?'':t.amt,t.bill||'',t.by||'',t.note||'',t.savedAt||'',t.dev||'',t.life===''||t.life==null?'':t.life,t.truck||'',t.fb===''||t.fb==null?'':t.fb,t.make||''];}
+function fromRow(o){var n=function(v){return v===''||v==null?'':num(v);};return {id:o['Tool Entry ID'],date:String(o['Date']||'').slice(0,10),time:o['Time']||'',kind:o['Kind']||'',tid:U(o['Tool ID']),size:o['Size']||'',act:o['Action']||'',cond:o['Condition']||'',why:o['Reason']||'',ven:o['Vendor']||'',amt:n(o['Amount']),bill:o['Bill No']||'',by:o['Done By']||'',note:o['Note']||'',savedAt:o['Saved At']||'',dev:o['Phone']||'',life:n(o['Estimated Life ft']),truck:o['Truck']||'',fb:n(o['Feet Before']),make:o['Make']||''};}
 function objs(csv){return parseCsv(csv||'').map(function(r){var o={};Object.keys(r).forEach(function(k){o[String(k).trim()]=r[k];});return o;});}
 /* ---- state of every tool ---- */
-function state(){var m={};tl().slice().sort(function(a,b){return kt(a)<kt(b)?-1:1;}).forEach(function(t){if(!t.tid)return;var k=t.kind+'|'+U(t.tid),o=m[k]||(m[k]={kind:t.kind,tid:U(t.tid),size:'',price:0,life:0,fb:0,ven:'',bill:'',bought:'',where:'Spare',retired:false,why:''});
-  if(t.size)o.size=t.size;if(num(t.amt)>0&&/^(new|opening)/i.test(t.cond||'')){o.price=num(t.amt);o.ven=t.ven||o.ven;o.bill=t.bill||o.bill;o.bought=t.date;}if(num(t.life)>0)o.life=num(t.life);if(num(t.fb)>0)o.fb=num(t.fb);
-  o.retired=t.act!=='Loaded'&&(/retire/i.test(t.cond||'')||/scrap|worn|damag|lost|retire/i.test(t.why||''));o.why=o.retired?t.why:'';o.where=o.retired?'Retired':t.act==='Loaded'?(t.truck||'Rig truck'):'Spare';});
+function state(){var m={};tl().slice().sort(function(a,b){return kt(a)<kt(b)?-1:1;}).forEach(function(t){if(!t.tid)return;var k=t.kind+'|'+U(t.tid),o=m[k]||(m[k]={kind:t.kind,tid:U(t.tid),size:'',make:'',price:0,life:0,fb:0,ven:'',bill:'',bought:'',where:'Storage',retired:false,why:''});
+  if(t.size)o.size=t.size;if(t.make)o.make=t.make;if(num(t.amt)>0&&/^(new|opening)/i.test(t.cond||'')){o.price=num(t.amt);o.ven=t.ven||o.ven;o.bill=t.bill||o.bill;o.bought=t.date;}if(num(t.life)>0)o.life=num(t.life);if(num(t.fb)>0)o.fb=num(t.fb);
+  o.retired=t.act!=='Loaded'&&(/retire/i.test(t.cond||'')||/scrap|worn|damag|lost|retire/i.test(t.why||''));o.why=o.retired?t.why:'';o.where=o.retired?'Retired':t.act==='Loaded'?(t.truck||'Rig truck'):'Storage';});
   var F=ftMap();Object.keys(m).forEach(function(k){var o=m[k];o.life=o.life||DEFLIFE[o.kind]||3000;o.used=(F[k]||0)+o.fb;var den=o.retired?(o.used>0?o.used:o.life):Math.max(o.life,o.used);o.rate=o.price>0?o.price/den:0;o.den=den;
     o.adj=o.price>0?(o.used>o.life&&!o.retired?'over':o.retired&&o.used>0&&o.used<o.life?'early':''):'';});return m;}
 function nextTid(kind,extra){var p=kind==='Hammer'?'H':'B',mx=0;tl().forEach(function(t){var x=new RegExp('^'+p+'-?(\\d+)$','i').exec(U(t.tid));if(x)mx=Math.max(mx,+x[1]);});
@@ -1094,37 +1119,38 @@ function toolKind(name){var n=String(name||''),o=itemLists();if(/repair|grind|se
 function sizeOf(name){var m=/(\d+(?:\.\d+)?)\s*(?:"|”|inch|in\b|'')/i.exec(String(name||''));return m?m[1]+' inch':'';}
 function lastLife(name,kind){var best=0;tl().forEach(function(t){if(num(t.life)>0&&t.kind===kind)best=num(t.life);});return best||DEFLIFE[kind];}
 function lineTools(billId,k){var m={};tl().forEach(function(t){if(t.bill===billId&&/^new/i.test(t.cond||'')&&String(t.note||'').indexOf('#'+(k+1)+' ')>=0)m[U(t.tid)]=t;});return Object.keys(m).sort().map(function(x){return m[x];});}
-window.VTX=function(it,i){var kind=toolKind(it.name);if(!kind)return '';if(Date.now()-LASTL>120000){LASTL=Date.now();setTimeout(function(){loadTools(false);},50);}if(!it.tsz)it.tsz=sizeOf(it.name);if(!it.life)it.life=String(lastLife(it.name,kind));if(!it.into)it.into='Rig truck';
-  var sz=SIZES.slice();tl().forEach(function(t){if(t.size&&sz.indexOf(t.size)<0)sz.push(t.size);});if(it.tsz&&sz.indexOf(it.tsz)<0)sz.push(it.tsz);
+window.VTX=function(it,i){var kind=toolKind(it.name);if(!kind)return '';if(kind==='Hammer')it.tsz='';if(Date.now()-LASTL>120000){LASTL=Date.now();setTimeout(function(){loadTools(false);},50);}if(kind==='Bit'&&!it.tsz){var g=sizeOf(it.name);it.tsz=SIZES().indexOf(g)>=0?g:'';}if(!it.life)it.life=String(lastLife(it.name,kind));if(!it.into)it.into='Rig truck';
+  var sz=SIZES();if(it.tsz&&sz.indexOf(it.tsz)<0)sz.push(it.tsz);
   var made=it.tids&&it.tids.length?it.tids:[];
   return '<div class="tlx" style="grid-column:1/-1;background:var(--y);border:1px solid #E0C26A;border-radius:10px;padding:8px;margin-block:2px 8px">'
    +'<div style="font-weight:700;font-size:13px">'+(kind==='Hammer'?'🔨 ':'⚙ ')+esc(T(kind))+' · '+esc(T(made.length?'Tools made':'New IDs are made when you save'))+(made.length?': '+esc(made.join(', ')):'')+'</div>'
-   +'<div class="f" style="margin:6px 0"><label>'+esc(T('Size'))+'</label><div class="seg">'+sz.map(function(z){return '<button type="button" data-ti="'+i+'" data-tf="tsz" data-v="'+esc(z)+'" class="'+(it.tsz===z?'on':'')+'">'+esc(T(z))+'</button>';}).join('')+'</div></div>'
+   +(kind==='Bit'?'<div class="f" style="margin:6px 0"><label>'+esc(T('Bit size'))+' <span class="req">*</span></label><div class="seg">'+sz.map(function(z){return '<button type="button" data-ti="'+i+'" data-tf="tsz" data-v="'+esc(z)+'" class="'+(it.tsz===z?'on':'')+'">'+esc(T(z))+'</button>';}).join('')+'</div></div>':'')
+   +'<div class="f" style="margin:6px 0"><label>'+esc(T('Company / make'))+'</label><input data-ti="'+i+'" data-tf="make" list="tlMakes" autocomplete="off" value="'+esc(it.make||'')+'" placeholder="'+esc(T('e.g. Mission, Atlas Copco'))+'"></div>'
    +'<div class="f" style="margin:6px 0"><label>'+esc(T('Estimated life (ft)'))+'</label><input data-ti="'+i+'" data-tf="life" type="number" inputmode="numeric" step="any" value="'+esc(it.life)+'"></div>'
    +(made.length?'':'<div class="f" style="margin:6px 0"><label>'+esc(T('Load into'))+'</label><div class="seg">'+WHERE.map(function(w){return '<button type="button" data-ti="'+i+'" data-tf="into" data-v="'+w+'" class="'+(it.into===w?'on':'')+'">'+esc(T(w))+'</button>';}).join('')+'</div></div>')
    +'</div>';};
 $('bItems').addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('button[data-tf]');if(!b)return;var it=items[+b.getAttribute('data-ti')];if(!it)return;it[b.getAttribute('data-tf')]=b.getAttribute('data-v');drawItems();});
-$('bItems').addEventListener('input',function(ev){var f=ev.target.getAttribute&&ev.target.getAttribute('data-tf');if(f!=='life')return;var it=items[+ev.target.getAttribute('data-ti')];if(it)it.life=ev.target.value;});
+$('bItems').addEventListener('input',function(ev){var f=ev.target.getAttribute&&ev.target.getAttribute('data-tf');if(f!=='life'&&f!=='make')return;var it=items[+ev.target.getAttribute('data-ti')];if(it)it[f]=ev.target.value;});
 /* when a bill with hammers / bits is saved: make the tools (one ID per piece) */
 function attach(e){if(!e||e.type!=='bill')return;var form=items.filter(function(it){return String(it.name).trim()&&num(it.qty)>0;});if(form.length!==e.items.length)return;
   var v=vendorById(e.vendorId)||{},rows=[],nH=0,nB=0,nE=0,warn=false,made=[];
-  e.items.forEach(function(li,k){var fi=form[k],kind=toolKind(li.name);if(!kind)return;var have=lineTools(e.id,k),want=Math.floor(num(li.qty)),life=num(fi.life)||lastLife(li.name,kind),size=fi.tsz||sizeOf(li.name);
-    have.forEach(function(t){var c=Object.assign({},t,{amt:li.rate,life:life,size:size,ven:v.name||t.ven,date:e.date,savedAt:nowStr()});rows.push(c);});
+  e.items.forEach(function(li,k){var fi=form[k],kind=toolKind(li.name);if(!kind)return;var have=lineTools(e.id,k),want=Math.floor(num(li.qty)),life=num(fi.life)||lastLife(li.name,kind),size=kind==='Hammer'?'':(fi.tsz||sizeOf(li.name)),make=String(fi.make||'').trim();
+    have.forEach(function(t){var c=Object.assign({},t,{amt:li.rate,life:life,size:size,make:make||t.make||'',ven:v.name||t.ven,date:e.date,savedAt:nowStr()});rows.push(c);});
     if(want<have.length)warn=true;
     for(var n=have.length;n<want;n++){var tid=nextTid(kind,kind==='Hammer'?nH++:nB++),into=fi.into||'Rig truck';
-      rows.push({id:entryId(e.date,nE++),date:e.date,time:hm(),kind:kind,tid:tid,size:size,act:into==='Spare'?'Removed':'Loaded',cond:'New',why:into==='Spare'?'Kept as spare':'',ven:v.name||'',amt:li.rate,bill:e.id,by:'Vendors app',
-        note:'Bought · '+e.id+' #'+(k+1)+' '+(e.billNo?'· vendor bill '+e.billNo:''),savedAt:nowStr(),dev:dev(),life:life,truck:into==='Spare'?'':into,fb:''});made.push(tid);}
-    li.tsz=size;li.life=life;});
+      rows.push({id:entryId(e.date,nE++),date:e.date,time:hm(),kind:kind,tid:tid,size:size,make:make,act:into==='Storage'?'Removed':'Loaded',cond:'New',why:into==='Storage'?'In storage':'',ven:v.name||'',amt:li.rate,bill:e.id,by:'Vendors app',
+        note:'Bought · '+e.id+' #'+(k+1)+' '+(e.billNo?'· vendor bill '+e.billNo:''),savedAt:nowStr(),dev:dev(),life:life,truck:into==='Storage'?'':into,fb:''});made.push(tid);}
+    li.tsz=size;li.life=life;li.make=make;});
   if(rows.length){addRows(rows);persist();}
   if(made.length)setTimeout(function(){toast('🔨 '+T('Tools made')+': '+made.join(', '));},1600);
   if(warn)setTimeout(function(){toast(T('Fewer pieces than tools already made – retire the extra ones in 🔨 Tools.'));},3200);}
 var mb0=mailBill;mailBill=function(e,act){try{if(act!=='del')attach(e);}catch(x){}return mb0.apply(this,arguments);};
 /* editing a bill: show the IDs already made for each line */
-var lb0=loadBill;loadBill=function(e){lb0.apply(this,arguments);try{items.forEach(function(it,k){var L=lineTools(e.id,k);if(L.length){it.tids=L.map(function(t){return t.tid;});it.tsz=L[0].size;it.life=String(L[0].life||'');}});drawItems();}catch(x){}};
+var lb0=loadBill;loadBill=function(e){lb0.apply(this,arguments);try{items.forEach(function(it,k){var L=lineTools(e.id,k);if(L.length){it.tids=L.map(function(t){return t.tid;});it.tsz=L[0].size;it.life=String(L[0].life||'');it.make=L[0].make||'';}});drawItems();}catch(x){}};
 /* ---- 🔨 Tools screen ---- */
 var RET='',OK='',OW='Rig truck';
 function card(o){var pc=Math.round(o.used/o.life*100),col=pc>=100?'#B3261E':pc>=90?'#C26A00':'#2E7D32';
-  return '<div class="hcard" style="border-inline-start-color:'+(o.where==='Retired'?'#888':o.where==='Spare'?'#B26A00':'#2E7D32')+'"><div class="hrow"><b>'+(o.kind==='Hammer'?'🔨 ':'⚙ ')+esc(o.tid)+(o.size?' · '+esc(T(o.size)):'')+'</b><span class="amt">'+(o.price?rs(o.price):'')+'</span></div>'
+  return '<div class="hcard" style="border-inline-start-color:'+(o.where==='Retired'?'#888':o.where==='Storage'?'#B26A00':'#2E7D32')+'"><div class="hrow"><b>'+(o.kind==='Hammer'?'🔨 ':'⚙ ')+esc(o.tid)+(o.size?' · '+esc(T(o.size)):'')+(o.make?' · '+esc(o.make):'')+'</b><span class="amt">'+(o.price?rs(o.price):'')+'</span></div>'
    +'<div class="hmeta">'+esc(T(o.kind))+(o.ven?' · '+esc(o.ven):'')+(o.bought?' · '+esc(dmy(o.bought)):'')+(o.why?' · '+esc(T(o.why)):'')+'<br><span style="color:'+col+';font-weight:700">'+inr(o.used)+' / '+inr(o.life)+' '+esc(T('ft'))+' · '+pc+'% '+esc(T('used'))+'</span>'
    +(o.price?' · <b'+(o.adj?' style="color:'+(o.adj==='over'?'#C26A00':'#B3261E')+'"':'')+'>'+rs(Math.round(o.rate*100)/100)+' '+esc(T('₹/ft').replace('₹',''))+'</b>'+(o.adj?' <small>('+esc(T(o.adj==='over'?'over life – rate lowered':'retired early – rate raised'))+')</small>':''):'')+'</div>'
    +(o.where==='Retired'?'':'<div class="hacts"><span class="sp">'+WHERE.filter(function(w){return w!==o.where;}).map(function(w){return '<button class="btn sm alt" type="button" data-tm="'+esc(o.kind+'|'+o.tid)+'" data-w="'+w+'">→ '+esc(T(w))+'</button>';}).join('')
@@ -1134,30 +1160,34 @@ function renderTools(){var m=state(),A=Object.keys(m).map(function(k){return m[k
   $('tlMsg').textContent=(at?T('Loaded from Google Sheet')+': '+at:'')+(q?' · ⏳ '+q+' '+T('waiting to send'):'');
   var avg=function(kind){var p=0,d=0;A.forEach(function(o){if(o.kind===kind&&o.price>0){p+=o.price;d+=o.den;}});return d?rs(Math.round(p/d*100)/100):'–';};
   var cnt=function(w){return A.filter(function(o){return o.where===w;}).length;};
-  $('tlTiles').innerHTML=[[T('Rig truck'),cnt('Rig truck')],[T('Support truck'),cnt('Support truck')],[T('Spare'),cnt('Spare')],['🔨 '+T('Average ₹/ft'),avg('Hammer')],['⚙ '+T('Average ₹/ft'),avg('Bit')],[T('Retired'),cnt('Retired')]]
+  $('tlTiles').innerHTML=[[T('Rig truck'),cnt('Rig truck')],[T('Storage'),cnt('Storage')],['🔨 '+T('Average ₹/ft'),avg('Hammer')],['⚙ '+T('Average ₹/ft'),avg('Bit')],[T('Retired'),cnt('Retired')]]
     .map(function(t){return '<div class="rt"><b>'+t[1]+'</b><span>'+esc(t[0])+'</span></div>';}).join('');
-  $('tlList').innerHTML=A.length?['Rig truck','Support truck','Spare','Retired'].map(function(w){var L=A.filter(function(o){return o.where===w;});if(!L.length)return '';
-      var h='<div class="hdate">'+(w==='Spare'?'📦 ':w==='Retired'?'🗄 ':'🚚 ')+esc(T(w))+' ('+L.length+')</div>'+L.map(card).join('');return w==='Retired'?'<details class="fold"><summary>'+esc(T(w))+' ('+L.length+')</summary>'+L.map(card).join('')+'</details>':h;}).join('')
+  $('tlList').innerHTML=A.length?['Rig truck','Support truck','Storage','Retired'].map(function(w){var L=A.filter(function(o){return o.where===w;});if(!L.length)return '';
+      var h='<div class="hdate">'+(w==='Storage'?'📦 ':w==='Retired'?'🗄 ':'🚚 ')+esc(T(w))+' ('+L.length+')</div>'+L.map(card).join('');return w==='Retired'?'<details class="fold"><summary>'+esc(T(w))+' ('+L.length+')</summary>'+L.map(card).join('')+'</details>':h;}).join('')
     :'<div class="empty">'+esc(T('No hammers or bits yet – save a vendor bill with a hammer or bit item, or add opening stock.'))+'</div>';
-  var sz=SIZES.slice();A.forEach(function(o){if(o.size&&sz.indexOf(o.size)<0)sz.push(o.size);});$('tlSizes').innerHTML=sz.map(function(z){return '<option value="'+esc(z)+'">';}).join('');
+  var cs=$('toSize').value;$('toSize').innerHTML='<option value="">— '+esc(T('Bit size'))+' —</option>'+SIZES().map(function(z){return '<option value="'+esc(z)+'"'+(z===cs?' selected':'')+'>'+esc(T(z))+'</option>';}).join('');
+  $('tlMakes').innerHTML=makes().map(function(z){return '<option value="'+esc(z)+'">';}).join('');$('toSizeW').classList.toggle('hidden',OK!=='Bit');
   drawSeg('toKind',['Hammer','Bit'],OK);drawSeg('toWhere',WHERE,OW);}
 function move(key,w,why){var o=state()[key];if(!o)return;var d=today();
-  addRows([{id:entryId(d),date:d,time:hm(),kind:o.kind,tid:o.tid,size:o.size,act:w==='Retired'||w==='Spare'?'Removed':'Loaded',cond:w==='Retired'?'Retired':'Moved',why:w==='Retired'?why:w==='Spare'?'Kept as spare':'',ven:'',amt:'',bill:'',by:'Vendors app',note:w==='Retired'?'Retired':'Moved to '+w,savedAt:nowStr(),dev:dev(),life:'',truck:w==='Retired'||w==='Spare'?'':w,fb:''}]);
+  addRows([{id:entryId(d),date:d,time:hm(),kind:o.kind,tid:o.tid,size:o.size,make:o.make,act:w==='Retired'||w==='Storage'?'Removed':'Loaded',cond:w==='Retired'?'Retired':'Moved',why:w==='Retired'?why:w==='Storage'?'In storage':'',ven:'',amt:'',bill:'',by:'Vendors app',note:w==='Retired'?'Retired':'Moved to '+w,savedAt:nowStr(),dev:dev(),life:'',truck:w==='Retired'||w==='Storage'?'':w,fb:''}]);
   toast(o.tid+' → '+T(w==='Retired'?'Retired':w));RET='';renderTools();}
 $('tlList').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-tm')){move(b.getAttribute('data-tm'),b.getAttribute('data-w'));return;}
   if(b.hasAttribute('data-tr')){RET=RET===b.getAttribute('data-tr')?'':b.getAttribute('data-tr');renderTools();return;}
   if(b.hasAttribute('data-trw')){var w=b.getAttribute('data-trw');if(!w){RET='';renderTools();return;}move(RET,'Retired',w);}});
 $('tlRef').addEventListener('click',function(){loadTools(true);});
-$('tlOpen').addEventListener('click',function(){OK='';OW='Rig truck';['toId','toSize','toPrice','toLife','toFb'].forEach(function(i){$(i).value='';});$('toDate').value=today();$('toErr').textContent='';$('tlForm').classList.remove('hidden');renderTools();});
+$('tlOpen').addEventListener('click',function(){OK='';OW='Rig truck';['toId','toSize','toPrice','toLife','toFb','toMake'].forEach(function(i){$(i).value='';});$('toDate').value=today();$('toErr').textContent='';$('tlForm').classList.remove('hidden');renderTools();});
 $('toCancel').addEventListener('click',function(){$('tlForm').classList.add('hidden');});
 $('toKind').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;OK=b.getAttribute('data-v');if(!$('toId').value)$('toId').value=nextTid(OK);if(!$('toLife').value)$('toLife').value=DEFLIFE[OK];renderTools();});
 $('toWhere').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;OW=b.getAttribute('data-v');renderTools();});
-$('toSave').addEventListener('click',function(){var id=U($('toId').value),e=[];if(!OK)e.push(T('Choose hammer or bit'));if(!id)e.push(T('Enter the ID'));if(id&&state()[OK+'|'+id])e.push(T('This ID already exists'));
+$('toSave').addEventListener('click',function(){var id=U($('toId').value),e=[];if(!OK)e.push(T('Choose hammer or bit'));if(!id)e.push(T('Enter the ID'));if(id&&state()[OK+'|'+id])e.push(T('This ID already exists'));if(OK==='Bit'&&!$('toSize').value)e.push(T('Choose the bit size'));
   if(e.length){$('toErr').textContent='⚠ '+e.join(' · ');return;}var d=$('toDate').value||today();
-  addRows([{id:entryId(d),date:d,time:hm(),kind:OK,tid:id,size:$('toSize').value.trim(),act:OW==='Spare'?'Removed':'Loaded',cond:'Opening stock',why:OW==='Spare'?'Kept as spare':'',ven:'',amt:$('toPrice').value===''?'':num($('toPrice').value),bill:'',by:'Vendors app',note:'Opening stock',savedAt:nowStr(),dev:dev(),
-    life:$('toLife').value===''?'':num($('toLife').value),truck:OW==='Spare'?'':OW,fb:$('toFb').value===''?'':num($('toFb').value)}]);
+  addRows([{id:entryId(d),date:d,time:hm(),kind:OK,tid:id,size:OK==='Bit'?$('toSize').value:'',make:$('toMake').value.trim(),act:OW==='Storage'?'Removed':'Loaded',cond:'Opening stock',why:OW==='Storage'?'In storage':'',ven:'',amt:$('toPrice').value===''?'':num($('toPrice').value),bill:'',by:'Vendors app',note:'Opening stock',savedAt:nowStr(),dev:dev(),
+    life:$('toLife').value===''?'':num($('toLife').value),truck:OW==='Storage'?'':OW,fb:$('toFb').value===''?'':num($('toFb').value)}]);
   $('tlForm').classList.add('hidden');toast(T('Saved')+' '+id);renderTools();});
+/* ⚙ bit sizes */
+var fs0=fillSet;fillSet=function(){fs0.apply(this,arguments);if($('sBitSizes'))$('sBitSizes').value=S.bitSizes||DEFSIZES;};
+$('sBitSave').addEventListener('click',function(){S.bitSizes=$('sBitSizes').value.split(',').map(function(x){return x.trim();}).filter(Boolean).join(', ')||DEFSIZES;lsSet(SKEY,JSON.stringify(S));$('sBitSizes').value=S.bitSizes;toast(T('Saved')+' · '+SIZES().length+' '+T('bit sizes'));});
 /* section wiring */
 VIEWS.push('tools');TABS.t=[['tools','Hammers & bits']];TAB.t='tools';
 var LASTL=0;var ra=renderAll;renderAll=function(){ra.apply(this,arguments);if(SEC==='t'){renderTools();if(Date.now()-LASTL>120000){LASTL=Date.now();loadTools(false);}}};
@@ -1265,19 +1295,34 @@ async function loadAct(){var c=cfg(),el=$('mbAct');if(!c.url){el.textContent=L('
   catch(e){el.textContent=String((e&&e.message)||e);}}
 /* ---- automatic download from the Google Sheet (other phones' work) ---- */
 var last=0;
-function autoDown(){if(C.noAuto||!$(C.down))return;var c=cfg();if(!c.url||!c.key||navigator.onLine===false)return;if(Date.now()-last<120000)return;last=Date.now();
-  /* the first question ("bring back …?") is answered OK; any later question (e.g. "replace this phone's copy?") is answered Cancel = keep this phone's copy */
-  var oc=window.confirm,n=0,done=function(){window.confirm=oc;};window.confirm=function(){n++;if(n===1)return true;done();return false;};
-  try{$(C.down).click();}catch(e){done();}setTimeout(done,15000);}
+function pend(){try{return window.MBPEND?(+window.MBPEND()||0):0;}catch(e){return 0;}}
+function sendNow(){if(navigator.onLine===false)return;try{if(window.MBSEND)window.MBSEND();}catch(e){}}
+function autoDown(gap){var c=cfg();if(!c.url||!c.key||navigator.onLine===false)return;if(Date.now()-last<(gap||120000))return;
+  if(window.MBPULL){last=Date.now();try{window.MBPULL();}catch(e){}return;}
+  if(C.noAuto||!$(C.down))return;last=Date.now();
+  /* only the download's own questions are answered, silently: "bring back …?" = OK; "already on this phone – replace?" = Cancel
+     (keep this phone's copy – it was already uploaded). Every other question is asked as usual. */
+  var oc=window.confirm,ask=function(m){var s=String(m||'');if(/bring back|from the google sheet/i.test(s))return true;
+      if(/already on this phone|keep the phone|keep this phone|replace them with the file|update them with the file/i.test(s))return !!C.replaceDup&&pend()===0;return oc.call(window,m);},
+    done=function(){if(window.confirm===ask)window.confirm=oc;};
+  window.confirm=ask;try{$(C.down).click();}catch(e){done();}setTimeout(done,20000);}
+/* upload what is waiting, then bring in other phones' work */
+function syncNow(gap){sendNow();setTimeout(function(){autoDown(gap);},800);}
+window.MBSYNC=syncNow;
 /* ---- ↺ Reset filters (for screens that did not have one) ---- */
 function resets(){(C.resets||[]).forEach(function(ids){var els=ids.map($).filter(Boolean);if(!els.length||$('mbR_'+ids[0]))return;
   var last=els[els.length-1],host=last.closest('.f')||last.parentNode,b=document.createElement('button');b.type='button';b.id='mbR_'+ids[0];b.className='btn alt sm';b.style.marginBlock='4px 8px';
   b.textContent='↺ '+L('Reset filters','ఫిల్టర్లు రీసెట్');host.parentNode.insertBefore(b,host.nextSibling);
   b.addEventListener('click',function(){els.forEach(function(e){if(e.tagName==='SELECT')e.selectedIndex=0;else e.value='';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));});});});}
-function boot(){applyFS();bar();resets();setTimeout(autoDown,4000);}
+function boot(){applyFS();bar();resets();setTimeout(function(){syncNow();},4000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-window.addEventListener('online',function(){setTimeout(autoDown,1500);});
-document.addEventListener('visibilitychange',function(){if(!document.hidden)autoDown();});
+window.addEventListener('online',function(){setTimeout(function(){syncNow(1);},1500);});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)syncNow(30000);});
+/* every tab / section / report change: upload at once and bring other phones' work (download at most every 20 s) */
+document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('nav button,#secrow button,#tabrow button,.tabrow button,.secrow button,[data-tab],[data-sec],#hRep button');
+  if(b)setTimeout(function(){syncNow(20000);},300);},true);
+/* while the app is open: retry waiting uploads every minute, download every 3 minutes */
+setInterval(function(){if(document.hidden)return;if(pend())sendNow();autoDown(180000);},60000);
 new MutationObserver(function(){bar();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
